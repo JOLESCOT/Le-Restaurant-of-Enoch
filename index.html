@@ -3,1453 +3,1028 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Le Restaurant d'Enoch — Menus & Courses Pévèle</title>
-
-  <!-- Google Fonts : Cormorant Garamond (papeterie/menu) & Nunito (interface) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            linen: '#F5F2EB',
-            cream: '#FAF8F4',
-            sage: {
-              50: '#F4F6F3',
-              100: '#E5EAE2',
-              200: '#CBD5C6',
-              400: '#96A68F',
-              500: '#7A8B74',
-              600: '#63735D',
-              700: '#4E5B49',
-            },
-            taupe: {
-              100: '#EDE7E1',
-              200: '#DCD2C8',
-              400: '#9A8B7E',
-              500: '#7C6D61',
-              600: '#5C4D42',
-              700: '#473B32',
-            },
-            gold: '#C9A86A',
-          },
-          fontFamily: {
-            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-            sans: ['Nunito', 'system-ui', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
-
+  <title>Le Restaurant d'Enoch — Menu de Saison</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
-    /* Style général et texture papier subtile pour la carte de menu */
+    :root {
+      --bg: #f6f4ef;
+      --paper: #fdfcf9;
+      --ink: #2f2c28;
+      --muted: #6e675f;
+      --sage: #6f8069;
+      --sage-light: #e8ede5;
+      --gold: #a68b5b;
+      --border: #e4ded3;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
     body {
-      background-color: #F5F2EB;
-      color: #5C4D42;
-      font-family: 'Nunito', sans-serif;
-      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
     }
 
-    .paper-card {
-      background-color: #FAF8F4;
-      background-image:
-        radial-gradient(rgba(92, 77, 66, 0.03) 1px, transparent 0),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(245, 240, 232, 0.25) 100%);
-      background-size: 18px 18px, 100% 100%;
-      box-shadow:
-        0 18px 40px -15px rgba(92, 77, 66, 0.14),
-        0 2px 8px rgba(92, 77, 66, 0.06);
+    header.app-header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+    .badge-age {
+      font-size: 0.8rem;
+      background: var(--sage-light);
+      color: var(--sage);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 500;
     }
 
-    /* Personnalisation douce des cases à cocher */
-    .custom-checkbox {
-      accent-color: #7A8B74;
-      width: 1.15rem;
-      height: 1.15rem;
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    select, input[type="text"] {
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+    button {
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
       cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--sage); background: var(--sage-light); }
+    button.primary {
+      background: var(--sage);
+      color: #fff;
+      border-color: var(--sage);
+    }
+    button.primary:hover { background: #5b6b56; }
+    button.ai-btn {
+      background: linear-gradient(135deg, #5e7258, #8c7651);
+      color: #fff;
+      border: none;
+    }
+    button.ai-btn:hover { opacity: 0.92; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .layout {
+      max-width: 1320px;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
     }
 
-    /* Barre de défilement discrète */
-    ::-webkit-scrollbar {
-      width: 7px;
-      height: 7px;
+    .panel {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
     }
-    ::-webkit-scrollbar-track {
-      background: #F5F2EB;
+    .panel h2 {
+      margin: 0 0 12px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.45rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #D5CCC2;
-      border-radius: 9999px;
+    .subtext { font-size: 0.85rem; color: var(--muted); margin: -6px 0 14px; }
+
+    .ai-box {
+      background: #f4f6f2;
+      border: 1px dashed var(--sage);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .ai-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .ai-row input { flex: 1; min-width: 180px; }
+    .ai-status { font-size: 0.82rem; margin-top: 8px; color: var(--muted); }
+    .ai-status.error { color: #b43c3c; }
+
+    .trios {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .dish-list {
+      display: grid;
+      gap: 10px;
+    }
+    .dish-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .dish-item.selected {
+      border-color: var(--sage);
+      background: #f8faf6;
+    }
+    .dish-item input[type="checkbox"] {
+      margin-top: 4px;
+      accent-color: var(--sage);
+      transform: scale(1.15);
+    }
+    .dish-title { font-weight: 600; font-size: 0.95rem; }
+    .dish-sub { font-size: 0.84rem; color: var(--muted); font-style: italic; }
+    .dish-meta {
+      margin-top: 4px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .tag.ia { background: #efe9dc; color: #7a6136; font-weight: 600; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 8px 12px;
+      color: var(--muted);
+    }
+    .tab-btn.active {
+      color: var(--ink);
+      border-bottom-color: var(--sage);
+      font-weight: 600;
     }
 
-    /* Règles d'impression : seule la carte "Le Restaurant d'Enoch" s'imprime */
+    .aisle-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--sage);
+      margin: 14px 0 6px;
+      font-weight: 600;
+    }
+    .shop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dotted var(--border);
+      font-size: 0.9rem;
+    }
+    .shop-item label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .shop-item input:checked + span { text-decoration: line-through; color: var(--muted); }
+    .count-pill {
+      font-size: 0.72rem;
+      background: var(--sage-light);
+      color: var(--sage);
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .recipe-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .recipe-card h3 {
+      margin: 0 0 6px;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+    }
+    .recipe-card ol { margin: 8px 0; padding-left: 18px; font-size: 0.88rem; }
+    .recipe-tip {
+      font-size: 0.82rem;
+      background: #faf6ee;
+      border-left: 3px solid var(--gold);
+      padding: 6px 10px;
+      border-radius: 4px;
+      color: #5c4b30;
+    }
+
+    /* CARTE DE RESTAURANT IMPRIMABLE */
+    .menu-preview-wrapper {
+      position: sticky;
+      top: 84px;
+    }
+    .menu-card {
+      background: #fffef9;
+      border: 1px solid #e5dfd3;
+      box-shadow: 0 12px 32px rgba(47, 44, 40, 0.07);
+      padding: 42px 34px;
+      text-align: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      color: #3a342e;
+      position: relative;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+    .menu-card::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid #ece6da;
+      pointer-events: none;
+    }
+    .floral-svg { width: 110px; height: auto; margin: 0 auto 10px; display: block; }
+    .menu-overline {
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .menu-main-title {
+      font-size: 2.1rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      margin: 4px 0 2px;
+      text-transform: uppercase;
+    }
+    .menu-week {
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .menu-section-title {
+      font-size: 1.05rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin: 22px 0 8px;
+      color: #4b433b;
+      font-weight: 600;
+    }
+    .menu-entry {
+      font-style: italic;
+      font-size: 1.08rem;
+      line-height: 1.45;
+      margin: 8px 0;
+    }
+    .menu-divider {
+      width: 36px;
+      height: 1px;
+      background: #d8cfc0;
+      margin: 14px auto;
+    }
+    .menu-footer {
+      margin-top: 28px;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    /* IMPRESSION PROPRE */
     @media print {
-      @page {
-        size: A4 portrait;
-        margin: 12mm;
-      }
-
-      html, body {
-        background: #FFFFFF !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-
-      .no-print {
-        display: none !important;
-      }
-
-      .print-container {
-        display: flex !important;
-        justify-content: center !important;
-        align-items: center !important;
-        width: 100% !important;
-        min-height: 92vh !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-
-      #printable-menu-card {
-        display: flex !important;
-        width: 148mm !important;
-        min-height: 210mm !important;
-        max-width: 100% !important;
-        margin: 0 auto !important;
-        box-shadow: none !important;
-        border: 1px solid #E5DFD6 !important;
-        background-color: #FAF8F4 !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-        page-break-inside: avoid !important;
+      body { background: #fff; }
+      header.app-header, .controls-col, .no-print { display: none !important; }
+      .layout { display: block; margin: 0; padding: 0; }
+      .menu-preview-wrapper { position: static; }
+      .menu-card {
+        box-shadow: none;
+        border: none;
+        max-width: 100%;
+        width: 148mm; /* Format A5 élégant centré */
+        margin: 10mm auto;
+        padding: 20mm 16mm;
       }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
 
-  <!-- En-tête de l'application (masqué à l'impression) -->
-  <header class="no-print bg-white/80 backdrop-blur-md border-b border-taupe-200/70 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <!-- Petit emblème botanique -->
-        <div class="w-10 h-10 rounded-full bg-sage-50 border border-sage-200 flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <path d="M18 29 C18 22, 18 16, 18 11" stroke="#7A8B74" stroke-width="1.4" stroke-linecap="round"/>
-            <path d="M18 24 C13 23, 10 19, 11 16 C14 16, 17 19, 18 24Z" fill="#96A68F" opacity="0.85"/>
-            <path d="M18 21 C23 20, 26 16, 25 13 C22 13, 19 16, 18 21Z" fill="#7A8B74" opacity="0.9"/>
-            <circle cx="18" cy="10" r="2.2" fill="#C9A86A"/>
-            <ellipse cx="18" cy="6.2" rx="1.4" ry="2.4" fill="#FFFFFF" stroke="#DDD4C7" stroke-width="0.6"/>
-            <ellipse cx="18" cy="13.8" rx="1.4" ry="2.4" fill="#FFFFFF" stroke="#DDD4C7" stroke-width="0.6"/>
-            <ellipse cx="14.2" cy="10" rx="2.4" ry="1.4" fill="#FFFFFF" stroke="#DDD4C7" stroke-width="0.6"/>
-            <ellipse cx="21.8" cy="10" rx="2.4" ry="1.4" fill="#FFFFFF" stroke="#DDD4C7" stroke-width="0.6"/>
-          </svg>
+<header class="app-header">
+  <div class="brand">
+    <h1>Le Restaurant d'Enoch</h1>
+    <span class="badge-age" id="enochAgeBadge">13 mois</span>
+  </div>
+  <div class="header-actions">
+    <select id="seasonSelect" title="Saison">
+      <option value="hiver">❄️ Hiver (Déc – Fév)</option>
+      <option value="printemps">🌱 Printemps (Mar – Mai)</option>
+      <option value="ete">☀️ Été (Juin – Août)</option>
+      <option value="automne">🍂 Automne (Sep – Nov)</option>
+    </select>
+    <input type="text" id="weekInput" placeholder="Semaine du..." style="width: 175px;" />
+    <button class="primary" onclick="window.print()">🖨️ Imprimer la carte</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- COLONNE GAUCHE : SÉLECTION, IA, COURSES & RECETTES -->
+  <div class="controls-col">
+    <section class="panel">
+      <h2>Composer la carte <span style="font-size:0.85rem;font-family:Inter,sans-serif;color:var(--muted)" id="selectedCount">0 / 3 plats</span></h2>
+
+      <!-- MODULE IA -->
+      <div class="ai-box">
+        <div style="font-weight:600; font-size:0.9rem;">✨ Inspiration IA sur-mesure (Otera Seclin)</div>
+        <div class="ai-row">
+          <input type="text" id="aiCraving" placeholder="Ingrédient ou envie (optionnel : ex. poireau, cabillaud...)" />
+          <button class="ai-btn" id="aiGenerateBtn" onclick="generateAIDishes()">Générer 3 plats inédits</button>
+        </div>
+        <div class="ai-status" id="aiStatus">Génère 3 plats de saison en morceaux et met à jour les courses automatiquement.</div>
+      </div>
+
+      <!-- TRIOS LOGISTIQUES -->
+      <div class="subtext">Trios logistiques (ingrédients mutualisés) :</div>
+      <div class="trios" id="trioButtons"></div>
+
+      <!-- LISTE DES PLATS -->
+      <div class="dish-list" id="dishList"></div>
+
+      <!-- FROMAGES & DESSERTS -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;">
+        <div>
+          <label style="font-size:0.8rem;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Fromage / Laitage</label>
+          <select id="cheeseSelect" style="width:100%" onchange="renderMenuCard()"></select>
         </div>
         <div>
-          <h1 class="font-serif text-2xl sm:text-3xl font-semibold text-taupe-700 leading-none tracking-wide">
-            Le Restaurant d'Enoch
-          </h1>
-          <p class="text-xs sm:text-sm text-taupe-500 mt-0.5">
-            Menus de saison (fin novembre) • 13 mois en morceaux • Courses Otera Seclin
-          </p>
+          <label style="font-size:0.8rem;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Dessert de saison</label>
+          <select id="dessertSelect" style="width:100%" onchange="renderMenuCard()"></select>
         </div>
       </div>
+    </section>
 
-      <div class="flex items-center gap-2">
-        <span id="header-selection-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sage-100 text-sage-700">
-          3 / 3 plats sélectionnés
-        </span>
-        <button
-          type="button"
-          onclick="triggerPrintMenu()"
-          class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition cursor-pointer"
-        >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V4h12v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v6H6v-6z" />
-          </svg>
-          <span class="hidden sm:inline">Imprimer la carte</span>
-          <span class="sm:hidden">Imprimer</span>
-        </button>
+    <section class="panel">
+      <div class="tabs">
+        <button class="tab-btn active" id="tabShopBtn" onclick="switchTab('shop')">🛒 Liste Otera Seclin</button>
+        <button class="tab-btn" id="tabRecipesBtn" onclick="switchTab('recipes')">👨‍🍳 Fiches Recettes</button>
       </div>
-    </div>
-  </header>
 
-  <!-- Contenu principal -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- PANNEAU DE SÉLECTION (Gauche sur desktop, Haut sur mobile) -->
-      <aside class="no-print lg:col-span-5 xl:col-span-4 space-y-5">
-
-        <!-- Carte 1 : Date & Trios Logistiques -->
-        <section class="bg-white rounded-2xl border border-taupe-200/70 p-5 shadow-sm space-y-5">
-          <!-- Champ Semaine -->
-          <div>
-            <label for="week-input" class="block text-xs font-bold uppercase tracking-wider text-taupe-500 mb-1.5">
-              Semaine affichée sur la carte
-            </label>
-            <input
-              id="week-input"
-              type="text"
-              value="Semaine du 30 novembre 2026"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-taupe-200 text-taupe-700 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-sage-400 focus:border-sage-400 transition"
-              placeholder="Ex : Semaine du 30 novembre 2026"
-            />
-          </div>
-
-          <!-- Trios Logistiques Otera -->
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h2 class="text-xs font-bold uppercase tracking-wider text-taupe-500">
-                Trios Logistiques Otera
-              </h2>
-              <span class="text-[11px] text-sage-600 font-semibold">Zéro gaspi</span>
-            </div>
-            <p class="text-xs text-taupe-500 mb-3">
-              Pré-sélectionnez 3 plats qui partagent des ingrédients locaux communs :
-            </p>
-            <div class="grid grid-cols-1 gap-2" id="trio-buttons-container">
-              <!-- Généré dynamiquement par JS -->
-            </div>
-          </div>
-        </section>
-
-        <!-- Carte 2 : Sélection des 9 plats -->
-        <section class="bg-white rounded-2xl border border-taupe-200/70 p-5 shadow-sm">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <h2 class="font-serif text-xl font-semibold text-taupe-700">
-              Nos 9 plats de fin novembre
-            </h2>
-            <span id="dish-counter-pill" class="text-xs font-bold px-2.5 py-1 rounded-full bg-sage-100 text-sage-700">
-              3 / 3
-            </span>
-          </div>
-          <div id="selection-feedback" class="text-xs mb-3 min-h-[1.25rem] text-sage-600 font-medium">
-            Parfait ! 3 plats sélectionnés pour la carte de la semaine.
-          </div>
-
-          <div id="dishes-checklist" class="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
-            <!-- Généré dynamiquement par JS -->
-          </div>
-        </section>
-
-        <!-- Carte 3 : Fromages & Laitages + Desserts de saison -->
-        <section class="bg-white rounded-2xl border border-taupe-200/70 p-5 shadow-sm space-y-5">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h2 class="font-serif text-lg font-semibold text-taupe-700">
-                Fromages & Laitages
-              </h2>
-              <span class="text-[11px] uppercase tracking-wider text-taupe-400 font-semibold">Optionnel</span>
-            </div>
-            <div id="cheeses-checklist" class="space-y-2">
-              <!-- Généré dynamiquement par JS -->
-            </div>
-          </div>
-
-          <hr class="border-taupe-100" />
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h2 class="font-serif text-lg font-semibold text-taupe-700">
-                Desserts de saison
-              </h2>
-              <span class="text-[11px] uppercase tracking-wider text-taupe-400 font-semibold">Optionnel</span>
-            </div>
-            <div id="desserts-checklist" class="space-y-2">
-              <!-- Généré dynamiquement par JS -->
-            </div>
-          </div>
-        </section>
-      </aside>
-
-      <!-- ZONE PRINCIPALE À 3 ONGLETS (Droite sur desktop) -->
-      <section class="lg:col-span-7 xl:col-span-8 space-y-5">
-
-        <!-- Barre d'onglets (masquée à l'impression) -->
-        <nav class="no-print bg-white p-1.5 rounded-2xl border border-taupe-200/70 shadow-sm grid grid-cols-3 gap-1.5" role="tablist">
-          <button
-            type="button"
-            id="tab-btn-menu"
-            role="tab"
-            aria-selected="true"
-            onclick="switchTab('menu')"
-            class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-sage-500 text-white shadow-sm"
-          >
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            <span class="truncate">Carte de Restaurant</span>
-          </button>
-
-          <button
-            type="button"
-            id="tab-btn-shopping"
-            role="tab"
-            aria-selected="false"
-            onclick="switchTab('shopping')"
-            class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-taupe-600 hover:bg-linen"
-          >
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
-            </svg>
-            <span class="truncate">Courses Otera</span>
-          </button>
-
-          <button
-            type="button"
-            id="tab-btn-recipes"
-            role="tab"
-            aria-selected="false"
-            onclick="switchTab('recipes')"
-            class="tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-taupe-600 hover:bg-linen"
-          >
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-            </svg>
-            <span class="truncate">Recettes (13 mois)</span>
-          </button>
-        </nav>
-
-        <!-- ONGLET 1 : CARTE DE RESTAURANT (APERÇU & IMPRESSION) -->
-        <div id="panel-menu" class="tab-panel">
-          <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-4">
-            <p class="text-sm text-taupe-500">
-              Aperçu en direct de votre carte au format papeterie botanique.
-            </p>
-            <button
-              type="button"
-              onclick="triggerPrintMenu()"
-              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-taupe-600 hover:bg-taupe-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V4h12v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v6H6v-6z" />
-              </svg>
-              Imprimer la carte du menu
-            </button>
-          </div>
-
-          <!-- Conteneur d'aperçu centré (et zone unique imprimée) -->
-          <div class="print-container flex justify-center py-2">
-            <article
-              id="printable-menu-card"
-              class="paper-card relative w-full max-w-[460px] min-h-[680px] rounded-sm border border-taupe-200/80 px-8 sm:px-12 py-10 sm:py-12 flex flex-col justify-between text-center"
-            >
-              <!-- Bordure intérieure très fine façon papeterie -->
-              <div class="pointer-events-none absolute inset-3.5 border border-taupe-200/50"></div>
-
-              <!-- EN-TÊTE BOTANIQUE DE LA CARTE -->
-              <div class="relative z-10">
-                <!-- Bouquet floral SVG (camomille / pâquerettes & feuilles vert sauge) -->
-                <div class="flex justify-center mb-4">
-                  <svg class="w-40 h-20" viewBox="0 0 220 105" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <!-- Tiges fines -->
-                    <path d="M55 72 Q105 58 168 62" stroke="#8A9B82" stroke-width="1.3" stroke-linecap="round"/>
-                    <path d="M110 64 Q122 40 138 24" stroke="#8A9B82" stroke-width="1.2" stroke-linecap="round"/>
-                    <path d="M98 66 Q82 46 66 36" stroke="#8A9B82" stroke-width="1.2" stroke-linecap="round"/>
-
-                    <!-- Feuilles vert sauge -->
-                    <path d="M78 65 C62 56, 48 60, 42 68 C53 74, 68 72, 78 65Z" fill="#A4B49C"/>
-                    <path d="M92 62 C82 47, 72 41, 63 40 C66 51, 77 60, 92 62Z" fill="#8C9E84"/>
-                    <path d="M118 57 C118 40, 128 28, 138 24 C139 37, 131 50, 118 57Z" fill="#7A8B74"/>
-                    <path d="M132 61 C146 50, 162 50, 174 56 C163 66, 146 67, 132 61Z" fill="#A4B49C"/>
-                    <path d="M122 66 C133 74, 148 79, 158 78 C150 69, 136 64, 122 66Z" fill="#95A68E"/>
-                    <path d="M88 69 C78 79, 65 84, 54 83 C61 73, 74 68, 88 69Z" fill="#B5C2AE"/>
-
-                    <!-- Petits bourgeons / brins -->
-                    <circle cx="52" cy="52" r="2.2" fill="#C9A86A" opacity="0.8"/>
-                    <circle cx="166" cy="44" r="2.2" fill="#C9A86A" opacity="0.8"/>
-                    <circle cx="148" cy="34" r="1.8" fill="#8C9E84"/>
-
-                    <!-- Grande fleur centrale (camomille/pâquerette blanche) -->
-                    <g transform="translate(106, 54)">
-                      <ellipse cx="0" cy="-12" rx="4.5" ry="9" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="0.9"/>
-                      <ellipse cx="0" cy="12" rx="4.5" ry="9" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="0.9"/>
-                      <ellipse cx="-12" cy="0" rx="9" ry="4.5" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="0.9"/>
-                      <ellipse cx="12" cy="0" rx="9" ry="4.5" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="0.9"/>
-                      <ellipse cx="-8.5" cy="-8.5" rx="4.2" ry="8.5" transform="rotate(-45 -8.5 -8.5)" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="0.9"/>
-                      <ellipse cx="8.5" cy="8.5" rx="4.2" ry="8.5" transform="rotate(-45 8.5 8.5)" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="0.9"/>
-                      <ellipse cx="8.5" cy="-8.5" rx="4.2" ry="8.5" transform="rotate(45 8.5 -8.5)" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="0.9"/>
-                      <ellipse cx="-8.5" cy="8.5" rx="4.2" ry="8.5" transform="rotate(45 -8.5 8.5)" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="0.9"/>
-                      <circle cx="0" cy="0" r="5.5" fill="#D5B26E"/>
-                      <circle cx="-1.2" cy="-1.2" r="1.8" fill="#E6CA90" opacity="0.85"/>
-                    </g>
-
-                    <!-- Petite fleur de gauche -->
-                    <g transform="translate(72, 46) scale(0.65)">
-                      <ellipse cx="0" cy="-11" rx="4.2" ry="8" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="1"/>
-                      <ellipse cx="0" cy="11" rx="4.2" ry="8" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="1"/>
-                      <ellipse cx="-11" cy="0" rx="8" ry="4.2" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="1"/>
-                      <ellipse cx="11" cy="0" rx="8" ry="4.2" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="1"/>
-                      <ellipse cx="-7.5" cy="-7.5" rx="3.8" ry="7.5" transform="rotate(-45 -7.5 -7.5)" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="1"/>
-                      <ellipse cx="7.5" cy="7.5" rx="3.8" ry="7.5" transform="rotate(-45 7.5 7.5)" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="1"/>
-                      <circle cx="0" cy="0" r="5" fill="#D5B26E"/>
-                    </g>
-
-                    <!-- Petite fleur de droite -->
-                    <g transform="translate(142, 62) scale(0.72)">
-                      <ellipse cx="0" cy="-11" rx="4.2" ry="8" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="1"/>
-                      <ellipse cx="0" cy="11" rx="4.2" ry="8" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="1"/>
-                      <ellipse cx="-11" cy="0" rx="8" ry="4.2" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="1"/>
-                      <ellipse cx="11" cy="0" rx="8" ry="4.2" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="1"/>
-                      <ellipse cx="7.5" cy="-7.5" rx="3.8" ry="7.5" transform="rotate(45 7.5 -7.5)" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="1"/>
-                      <ellipse cx="-7.5" cy="7.5" rx="3.8" ry="7.5" transform="rotate(45 -7.5 7.5)" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="1"/>
-                      <circle cx="0" cy="0" r="5" fill="#D5B26E"/>
-                    </g>
-                  </svg>
-                </div>
-
-                <!-- Titre papeterie -->
-                <p class="font-serif italic text-lg text-taupe-500 leading-tight">Le</p>
-                <h2 class="font-serif text-3xl sm:text-4xl font-medium tracking-[0.22em] text-taupe-700 uppercase mt-0.5 pl-[0.22em]">
-                  RESTAURANT
-                </h2>
-                <p class="font-serif italic text-2xl text-taupe-600 mt-0.5">d'Enoch</p>
-
-                <!-- Date de la semaine -->
-                <div class="mt-3 flex items-center justify-center gap-3">
-                  <span class="w-8 h-px bg-taupe-200"></span>
-                  <p id="menu-week-display" class="font-serif italic text-sm sm:text-base text-sage-600">
-                    Semaine du 30 novembre 2026
-                  </p>
-                  <span class="w-8 h-px bg-taupe-200"></span>
-                </div>
-              </div>
-
-              <!-- CORPS DE LA CARTE (Sections dynamiques) -->
-              <div id="menu-card-body" class="relative z-10 my-8 space-y-7">
-                <!-- Rempli dynamiquement par JS -->
-              </div>
-
-              <!-- BAS DE PAGE BOTANIQUE -->
-              <div class="relative z-10 pt-4">
-                <div class="flex justify-center mb-2">
-                  <svg class="w-20 h-6" viewBox="0 0 110 30" fill="none" aria-hidden="true">
-                    <path d="M15 16 Q55 12 95 16" stroke="#96A68F" stroke-width="1" stroke-linecap="round"/>
-                    <path d="M40 14 C33 9, 27 9, 22 12 C28 16, 35 16, 40 14Z" fill="#A4B49C"/>
-                    <path d="M70 14 C77 9, 83 9, 88 12 C82 16, 75 16, 70 14Z" fill="#A4B49C"/>
-                    <circle cx="55" cy="14" r="3.2" fill="#FFFFFF" stroke="#DFD7CC" stroke-width="0.8"/>
-                    <circle cx="55" cy="14" r="1.5" fill="#D5B26E"/>
-                  </svg>
-                </div>
-                <p class="font-serif text-xs tracking-[0.16em] uppercase text-taupe-400">
-                  Produits locaux &amp; de saison • Hauts-de-France
-                </p>
-              </div>
-            </article>
-          </div>
+      <div id="tabShop">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:0.82rem; color:var(--muted);">Ingrédients communs fusionnés automatiquement.</span>
+          <button onclick="copyShoppingList()" style="font-size:0.8rem; padding:5px 10px;">📋 Copier la liste</button>
         </div>
+        <div id="shoppingListContainer"></div>
+      </div>
 
-        <!-- ONGLET 2 : LISTE DE COURSES OTERA SECLIN -->
-        <div id="panel-shopping" class="tab-panel hidden no-print">
-          <div class="bg-white rounded-2xl border border-taupe-200/70 p-5 sm:p-6 shadow-sm">
-            <div class="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-taupe-100">
-              <div>
-                <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sage-600 mb-1">
-                  <span>Magasin Otera • Seclin</span>
-                </div>
-                <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-taupe-700">
-                  Liste de courses fusionnée
-                </h2>
-                <p class="text-sm text-taupe-500 mt-1">
-                  Les ingrédients communs à plusieurs plats sont automatiquement regroupés. Cochez-les en rayon !
-                </p>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onclick="clearCheckedShoppingItems()"
-                  class="px-3.5 py-2 rounded-xl border border-taupe-200 text-taupe-600 hover:bg-linen text-xs font-semibold transition cursor-pointer"
-                >
-                  Tout décocher
-                </button>
-                <button
-                  type="button"
-                  onclick="copyShoppingList()"
-                  class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                  </svg>
-                  Copier la liste de courses
-                </button>
-              </div>
-            </div>
-
-            <!-- Conteneur des rayons Otera -->
-            <div id="shopping-list-container" class="mt-6 space-y-6">
-              <!-- Rempli dynamiquement par JS -->
-            </div>
-          </div>
-        </div>
-
-        <!-- ONGLET 3 : RECETTES DE LA SEMAINE (SPÉCIAL 13 MOIS) -->
-        <div id="panel-recipes" class="tab-panel hidden no-print space-y-5">
-          <!-- Mémo nutrition 13 mois -->
-          <div class="bg-sage-50 border border-sage-200 rounded-2xl p-4 sm:p-5">
-            <div class="flex items-start gap-3">
-              <div class="w-9 h-9 rounded-xl bg-sage-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <div>
-                <h3 class="font-serif text-xl font-semibold text-taupe-700">
-                  Repères alimentation « comme un grand » (13 mois)
-                </h3>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mt-2.5 text-xs text-taupe-600">
-                  <div class="bg-white/80 rounded-xl p-2.5 border border-sage-200/70">
-                    <strong class="text-sage-700 block mb-0.5">Protéine animale</strong>
-                    20 à 30 g/jour (environ 4 à 6 c. à c. ou ½ œuf), toujours bien cuite à cœur.
-                  </div>
-                  <div class="bg-white/80 rounded-xl p-2.5 border border-sage-200/70">
-                    <strong class="text-sage-700 block mb-0.5">Assaisonnement</strong>
-                    Aucun sel ajouté. 1 c. à c. d'huile crue (colza ou olive) ou noisette de beurre doux au service.
-                  </div>
-                  <div class="bg-white/80 rounded-xl p-2.5 border border-sage-200/70">
-                    <strong class="text-sage-700 block mb-0.5">Test des morceaux</strong>
-                    Chaque morceau doit s'écraser facilement entre le pouce et l'index avant de servir.
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Fiches recettes des plats sélectionnés -->
-          <div id="recipes-container" class="space-y-4">
-            <!-- Rempli dynamiquement par JS -->
-          </div>
-        </div>
-
-      </section>
-    </div>
-  </main>
-
-  <!-- Toast de notification (remplace tout alert()) -->
-  <div
-    id="toast"
-    role="status"
-    aria-live="polite"
-    class="no-print fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-taupe-700 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2.5"
-  >
-    <svg class="w-4 h-4 text-sage-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-    </svg>
-    <span id="toast-message">Action effectuée</span>
+      <div id="tabRecipes" style="display:none;">
+        <div id="recipesContainer"></div>
+      </div>
+    </section>
   </div>
 
-  <!-- SCRIPT DE L'APPLICATION -->
-  <script>
-    /* =========================================================================
-       1. DONNÉES COMPLÈTES DES 9 PLATS, TRIOS, FROMAGES & DESSERTS
-       ========================================================================= */
+  <!-- COLONNE DROITE : APERÇU CARTE IMPRIMABLE -->
+  <aside class="menu-preview-wrapper">
+    <div class="menu-card" id="printableCard">
+      <svg class="floral-svg" viewBox="0 0 180 70" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M90 52 C70 48, 45 42, 25 32" stroke="#7d8f76" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M90 52 C110 48, 135 42, 155 32" stroke="#7d8f76" stroke-width="1.5" stroke-linecap="round"/>
+        <ellipse cx="52" cy="36" rx="10" ry="4" transform="rotate(-25 52 36)" fill="#9eb096" opacity="0.75"/>
+        <ellipse cx="128" cy="36" rx="10" ry="4" transform="rotate(25 128 36)" fill="#9eb096" opacity="0.75"/>
+        <ellipse cx="70" cy="46" rx="8" ry="3.5" transform="rotate(15 70 46)" fill="#7d8f76" opacity="0.65"/>
+        <ellipse cx="110" cy="46" rx="8" ry="3.5" transform="rotate(-15 110 46)" fill="#7d8f76" opacity="0.65"/>
+        <circle cx="90" cy="30" r="7" fill="#e8c87d"/>
+        <circle cx="90" cy="18" r="6" fill="#fffdf8" stroke="#e4ded3"/>
+        <circle cx="90" cy="42" r="6" fill="#fffdf8" stroke="#e4ded3"/>
+        <circle cx="78" cy="30" r="6" fill="#fffdf8" stroke="#e4ded3"/>
+        <circle cx="102" cy="30" r="6" fill="#fffdf8" stroke="#e4ded3"/>
+        <circle cx="90" cy="30" r="4.5" fill="#d9ad5b"/>
+      </svg>
 
-    const AISLES = [
-      { id: 'primeur', label: 'Primeur (Fruits & Légumes locaux)', emoji: '🥕' },
-      { id: 'boucherie', label: 'Boucherie & Volaille', emoji: '🍗' },
-      { id: 'poissonnerie', label: 'Poissonnerie', emoji: '🐟' },
-      { id: 'cremerie', label: 'Crèmerie & Œufs', emoji: '🧈' },
-      { id: 'epicerie', label: 'Épicerie & Aromates', emoji: '🌾' },
-    ];
+      <div class="menu-overline">La Table de Saison</div>
+      <div class="menu-main-title">Le Restaurant d'Enoch</div>
+      <div class="menu-week" id="cardWeekLabel">Menu de la semaine</div>
 
-    const TRIOS = [
-      {
-        id: 'trio1',
-        name: 'Trio 1 : Terre & Mer des Flandres',
-        subtitle: 'Plats 1, 2 & 3 • Herbes fraîches, légumes d\'hiver & protéines variées',
-        dishIds: [1, 2, 3],
-      },
-      {
-        id: 'trio2',
-        name: 'Trio 2 : Douceurs d\'Automne',
-        subtitle: 'Plats 4, 5 & 6 • Courge, carottes, vapeur multi-plateaux & four',
-        dishIds: [4, 5, 6],
-      },
-      {
-        id: 'trio3',
-        name: 'Trio 3 : Saveurs du Nord',
-        subtitle: 'Plats 7, 8 & 9 • Endives, céleri-rave, chou-fleur & terroir local',
-        dishIds: [7, 8, 9],
-      },
-    ];
+      <div class="menu-section-title">Plats</div>
+      <div id="cardDishes"></div>
 
-    const DISHES = [
-      {
-        id: 1,
-        trio: 'Trio 1',
-        title: 'Dos de cabillaud de Boulogne vapeur, fondue de poireaux & polenta crémeuse au thym',
-        category: 'Poisson',
-        cooking: 'Cuiseur vapeur & Casserole',
-        textureTip: 'Effeuillez le cabillaud aux doigts pour vérifier l\'absence totale d\'arêtes. Servez la polenta soit crémeuse à la cuillère, soit tiédie et découpée en petits dés moelleux.',
-        ingredients: [
-          { key: 'dos_cabillaud', name: 'Dos de cabillaud sans arêtes (Boulogne)', aisle: 'poissonnerie' },
-          { key: 'poireaux', name: 'Poireaux des Flandres', aisle: 'primeur' },
-          { key: 'thym_frais', name: 'Thym frais', aisle: 'primeur' },
-          { key: 'polenta_fine', name: 'Polenta fine', aisle: 'epicerie' },
-          { key: 'huile_colza', name: 'Huile de colza (vierge)', aisle: 'epicerie' },
-          { key: 'beurre_doux', name: 'Beurre doux', aisle: 'cremerie' },
-        ],
-        steps: [
-          'Couper le blanc de poireau en fines rondelles bien lavées et le cuire 15 min au cuiseur vapeur (étage 1).',
-          'Ajouter le dos de cabillaud sur l\'étage 2 pour les 8 dernières minutes avec un brin de thym frais.',
-          'Parallèlement, cuire la polenta fine dans de l\'eau (ou un peu de lait) à la casserole 5 min, puis la laisser tiédir pour former des petits cubes ou conserver une texture souple.',
-          'Effeuiller le cabillaud (vérifier soigneusement l\'absence d\'arêtes) et ajouter 1 c. à c. d\'huile de colza crue ou une noisette de beurre doux au moment de servir.',
-        ],
-      },
-      {
-        id: 2,
-        trio: 'Trio 1',
-        title: 'Effiloché de volaille de Licques, dés de potimarron rôtis au romarin & riz rond fondant',
-        category: 'Volaille',
-        cooking: 'Four, Vapeur & Casserole',
-        textureTip: 'Le potimarron rôti devient fondant à cœur : vérifiez que la peau soit bien tendre (ou retirez-la). Le riz rond bien cuit s\'agglomère légèrement pour être pris aux doigts ou à la cuillère.',
-        ingredients: [
-          { key: 'poulet_licques', name: 'Filet de poulet fermier de Licques', aisle: 'boucherie' },
-          { key: 'potimarron', name: 'Potimarron local', aisle: 'primeur' },
-          { key: 'romarin_frais', name: 'Romarin frais', aisle: 'primeur' },
-          { key: 'riz_rond', name: 'Riz rond', aisle: 'epicerie' },
-          { key: 'huile_olive', name: 'Huile d\'olive', aisle: 'epicerie' },
-        ],
-        steps: [
-          'Couper le potimarron en petits dés d\'environ 1 cm, les arroser d\'un filet d\'huile d\'olive et d\'une pincée de romarin, puis rôtir au four à 180°C pendant 25 min jusqu\'à ce qu\'ils s\'écrasent facilement sous le doigt.',
-          'Cuire le filet de poulet à la vapeur pendant 15 min (bien cuit à cœur), puis l\'effilocher finement.',
-          'Cuire le riz rond bien tendre à la casserole (environ 18 min) pour qu\'il s\'agglomère légèrement et soit facile à attraper.',
-        ],
-      },
-      {
-        id: 3,
-        trio: 'Trio 1',
-        title: 'Bâtonnets d\'omelette aux herbes, carottes glacées vapeur & grenailles des Flandres',
-        category: 'Œufs',
-        cooking: 'Cuiseur vapeur & Poêle/Four',
-        textureTip: 'Découpez l\'omelette bien cuite à cœur en bâtonnets d\'environ 1,5 cm de large : format idéal pour l\'autonomie à la main d\'Enoch.',
-        ingredients: [
-          { key: 'oeufs_fermiers', name: 'Œufs fermiers locaux', aisle: 'cremerie' },
-          { key: 'carottes_sables', name: 'Carottes des sables', aisle: 'primeur' },
-          { key: 'pdt_grenaille', name: 'Pommes de terre grenaille des Flandres', aisle: 'primeur' },
-          { key: 'persil_ciboulette', name: 'Persil ou ciboulette fraîche', aisle: 'primeur' },
-          { key: 'beurre_doux', name: 'Beurre doux', aisle: 'cremerie' },
-        ],
-        steps: [
-          'Éplucher les carottes et les couper en bâtonnets fondants ; laver et couper les pommes de terre grenaille en quartiers.',
-          'Cuire les légumes 20 min au cuiseur vapeur jusqu\'à ce qu\'ils soient très tendres.',
-          'Battre 1 œuf avec des herbes ciselées (et 1 c. à s. de lait), cuire en omelette bien prise à cœur (sans coloration forte) puis découper en lanières/bâtonnets faciles à attraper.',
-          'Déposer une noisette de beurre doux sur les légumes chauds avant de servir.',
-        ],
-      },
-      {
-        id: 4,
-        trio: 'Trio 2',
-        title: 'Mignon de porc des Hauts-de-France, fleurettes de brocoli vapeur & écrasé de pommes de terre',
-        category: 'Viande',
-        cooking: 'Cuiseur vapeur multi-plateaux',
-        textureTip: 'Les fleurettes de brocoli cuites bien tendres font d\'excellents « petits arbres » à tenir par la tige. Coupez le filet mignon en petits dés très moelleux.',
-        ingredients: [
-          { key: 'mignon_porc', name: 'Filet mignon de porc local', aisle: 'boucherie' },
-          { key: 'brocoli', name: 'Brocoli local', aisle: 'primeur' },
-          { key: 'pdt_tendre', name: 'Pommes de terre à chair tendre', aisle: 'primeur' },
-          { key: 'huile_colza', name: 'Huile de colza (vierge)', aisle: 'epicerie' },
-        ],
-        steps: [
-          'Tout cuit en une seule fois au cuiseur vapeur multi-plateaux !',
-          'Étage 1 : placer les pommes de terre épluchées et coupées en dés pour 20 min.',
-          'Étage 2 : ajouter les fleurettes de brocoli (12 min) et les petits dés de filet mignon de porc (12 à 15 min, bien cuit à cœur mais restant moelleux).',
-          'Écraser grossièrement les pommes de terre à la fourchette avec 1 c. à c. d\'huile de colza crue, puis servir avec les fleurettes entières et les petits dés de porc.',
-        ],
-      },
-      {
-        id: 5,
-        trio: 'Trio 2',
-        title: 'Pavé de saumon doux en papillote, cubes de butternut à la ciboulette & petites pâtes',
-        category: 'Poisson',
-        cooking: 'Four & Casserole',
-        textureTip: 'La cuisson en papillote garde le saumon très fondant. Vérifiez minutieusement l\'absence d\'arêtes et cuisez les petites pâtes 1 à 2 min de plus que « al dente ».',
-        ingredients: [
-          { key: 'saumon_frais', name: 'Pavé de saumon frais sans arêtes', aisle: 'poissonnerie' },
-          { key: 'butternut', name: 'Courge butternut locale', aisle: 'primeur' },
-          { key: 'ciboulette', name: 'Ciboulette fraîche', aisle: 'primeur' },
-          { key: 'petites_pates', name: 'Petites pâtes / coquillettes', aisle: 'epicerie' },
-          { key: 'huile_olive', name: 'Huile d\'olive', aisle: 'epicerie' },
-        ],
-        steps: [
-          'Envelopper le pavé de saumon dans du papier cuisson (papillote) avec un peu de ciboulette ciselée.',
-          'Couper la courge butternut épluchée en cubes de 1 cm avec un léger filet d\'huile d\'olive.',
-          'Enfourner le tout à 180°C : 15 min pour le saumon en papillote, 25 min pour les cubes de butternut.',
-          'Cuire les petites pâtes bien tendres à la casserole. Effeuiller le saumon (vérifier les arêtes) et servir avec un filet d\'huile d\'olive crue.',
-        ],
-      },
-      {
-        id: 6,
-        trio: 'Trio 2',
-        title: 'Mini-boulettes fondantes de bœuf du Nord, duo carotte-panais vapeur & semoule fine',
-        category: 'Viande',
-        cooking: 'Cuiseur vapeur & Casserole',
-        textureTip: 'La mie de pain trempée dans un peu de lait rend les mini-boulettes ultra-moelleuses. Coupez-les en deux ou en quatre pour éviter toute forme ronde entière.',
-        ingredients: [
-          { key: 'boeuf_hache', name: 'Bœuf haché local', aisle: 'boucherie' },
-          { key: 'carottes_sables', name: 'Carottes des sables', aisle: 'primeur' },
-          { key: 'panais', name: 'Panais local', aisle: 'primeur' },
-          { key: 'semoule_fine', name: 'Semoule fine', aisle: 'epicerie' },
-          { key: 'beurre_doux', name: 'Beurre doux', aisle: 'cremerie' },
-        ],
-        steps: [
-          'Façonner de petites boulettes très tendres avec le bœuf haché (astuce : mélanger avec un peu de mie de pain trempée dans du lait pour qu\'elles restent fondantes).',
-          'Cuire les boulettes 15 à 20 min au cuiseur vapeur avec les dés de carottes et de panais épluchés.',
-          'Gonfler la semoule fine à l\'eau bouillante avec une noisette de beurre doux.',
-          'Couper les boulettes en deux ou en quatre avant de servir.',
-        ],
-      },
-      {
-        id: 7,
-        trio: 'Trio 3',
-        title: 'Effiloché de veau tendre, fleurettes de chou-fleur gratinées doux & quinoa moelleux',
-        category: 'Viande',
-        cooking: 'Vapeur, Four & Casserole',
-        textureTip: 'Le voile de fromage pasteurisé juste fondu rend le chou-fleur très gourmand sans former de croûte dure. Rincez bien le quinoa avant cuisson pour ôter toute amertume.',
-        ingredients: [
-          { key: 'veau_local', name: 'Sauté ou escalope de veau local', aisle: 'boucherie' },
-          { key: 'chou_fleur', name: 'Chou-fleur local', aisle: 'primeur' },
-          { key: 'fromage_rape_past', name: 'Emmental ou Comté pasteurisé râpé', aisle: 'cremerie' },
-          { key: 'quinoa', name: 'Quinoa', aisle: 'epicerie' },
-          { key: 'huile_colza', name: 'Huile de colza (vierge)', aisle: 'epicerie' },
-        ],
-        steps: [
-          'Cuire les fleurettes de chou-fleur et le veau coupé en petits morceaux au cuiseur vapeur pendant 15 à 20 min.',
-          'Passer les fleurettes de chou-fleur 5 min au four avec un léger voile de fromage pasteurisé râpé pour gratiner doucement.',
-          'Rincer abondamment le quinoa à l\'eau claire et le cuire 15 min à la casserole jusqu\'à ce qu\'il soit bien tendre.',
-          'Hacher grossièrement ou effilocher le veau et ajouter 1 c. à c. d\'huile de colza crue au service.',
-        ],
-      },
-      {
-        id: 8,
-        trio: 'Trio 3',
-        title: 'Filet de lieu noir de la Côte d\'Opale, endives braisées à la pomme & pommes de terre vapeur',
-        category: 'Poisson',
-        cooking: 'Casserole & Cuiseur vapeur',
-        textureTip: 'L\'endive émincée finement et braisée avec la pomme devient douce et fondante, parfaite pour initier Enoch aux saveurs du Nord sans amertume.',
-        ingredients: [
-          { key: 'lieu_noir', name: 'Filet de lieu noir ou merlan sans arêtes', aisle: 'poissonnerie' },
-          { key: 'endives', name: 'Endives du Nord', aisle: 'primeur' },
-          { key: 'pomme_locale', name: 'Pomme locale douce', aisle: 'primeur' },
-          { key: 'pdt_flandres', name: 'Pommes de terre des Flandres', aisle: 'primeur' },
-          { key: 'beurre_doux', name: 'Beurre doux', aisle: 'cremerie' },
-        ],
-        steps: [
-          'Retirer le cône amer à la base des endives, les émincer finement et les braiser à couvert dans une casserole avec un fond d\'eau, une noisette de beurre et ½ pomme en petits dés pendant 20 min.',
-          'Parallèlement, cuire les pommes de terre épluchées en dés (20 min) et le filet de poisson (8 min sur la fin) au cuiseur vapeur.',
-          'Effeuiller soigneusement le poisson pour vérifier l\'absence d\'arêtes et servir avec la fondue d\'endives douce.',
-        ],
-      },
-      {
-        id: 9,
-        trio: 'Trio 3',
-        title: 'Émincé de dinde fermière, dés de céleri-rave et carotte fondants & crozets à la ricotta',
-        category: 'Volaille',
-        cooking: 'Cuiseur vapeur & Casserole',
-        textureTip: 'Les crozets bien cuits et enrobés de ricotta pasteurisée sont faciles à saisir et très moelleux. Coupez la dinde en très fines lanières ou petits dés fondants.',
-        ingredients: [
-          { key: 'dinde_locale', name: 'Filet de dinde fermière locale', aisle: 'boucherie' },
-          { key: 'celeri_rave', name: 'Céleri-rave local', aisle: 'primeur' },
-          { key: 'carottes_sables', name: 'Carottes des sables', aisle: 'primeur' },
-          { key: 'crozets', name: 'Crozets ou petites pâtes', aisle: 'epicerie' },
-          { key: 'ricotta', name: 'Ricotta pasteurisée', aisle: 'cremerie' },
-        ],
-        steps: [
-          'Éplucher et couper le céleri-rave et la carotte en petits cubes fondants, puis cuire 20 min au cuiseur vapeur.',
-          'Déposer la dinde coupée en très fins morceaux sur l\'étage supérieur pour les 12 à 15 dernières minutes.',
-          'Cuire les crozets bien tendres à la casserole (environ 15 min), égoutter puis lier avec 1 c. à c. de ricotta pasteurisée pour une sauce douce et crémeuse.',
-        ],
-      },
-    ];
+      <div class="menu-divider"></div>
+      <div class="menu-section-title">Fromage</div>
+      <div class="menu-entry" id="cardCheese"></div>
 
-    const CHEESES = [
-      {
-        id: 'cheese_frais',
-        label: 'Fromage frais pasteurisé & ciboulette',
-        ingredients: [
-          { key: 'fromage_frais_past', name: 'Fromage frais pasteurisé (type St Môret / faisselle)', aisle: 'cremerie' },
-          { key: 'ciboulette', name: 'Ciboulette fraîche', aisle: 'primeur' },
-        ],
-      },
-      {
-        id: 'cheese_comte',
-        label: 'Fines lamelles de Comté pasteurisé',
-        ingredients: [
-          { key: 'comte_past', name: 'Comté pasteurisé', aisle: 'cremerie' },
-        ],
-      },
-      {
-        id: 'cheese_yaourt',
-        label: 'Yaourt nature fermier',
-        ingredients: [
-          { key: 'yaourt_fermier', name: 'Yaourt nature fermier (lait entier pasteurisé)', aisle: 'cremerie' },
-        ],
-      },
-    ];
+      <div class="menu-section-title">Dessert</div>
+      <div class="menu-entry" id="cardDessert"></div>
 
-    const DESSERTS = [
-      {
-        id: 'dessert_poire',
-        label: 'Poire Conférence vapeur à la vanille',
-        ingredients: [
-          { key: 'poire_conf', name: 'Poires Conférence locales', aisle: 'primeur' },
-          { key: 'vanille', name: 'Gousse ou poudre de vanille', aisle: 'epicerie' },
-        ],
-      },
-      {
-        id: 'dessert_pomme',
-        label: 'Pomme locale rôtie à la cannelle',
-        ingredients: [
-          { key: 'pomme_locale', name: 'Pomme locale douce', aisle: 'primeur' },
-          { key: 'cannelle', name: 'Cannelle douce', aisle: 'epicerie' },
-        ],
-      },
-      {
-        id: 'dessert_clementine',
-        label: 'Quartiers de clémentine pelés à vif',
-        ingredients: [
-          { key: 'clementines', name: 'Clémentines de saison', aisle: 'primeur' },
-        ],
-      },
-    ];
+      <div class="menu-footer">Fait Maison • Produits Locaux des Hauts-de-France</div>
+    </div>
+  </aside>
+</main>
 
-    /* =========================================================================
-       2. ÉTAT DE L'APPLICATION
-       ========================================================================= */
+<script>
+  // =========================================================================
+  // CONFIGURATION : URL DU WORKER CLOUDFLARE
+  // =========================================================================
+  const WORKER_URL = "https://enoch-menu-ia.lescot-jacquesomer.workers.dev";
 
-    const state = {
-      weekLabel: 'Semaine du 30 novembre 2026',
-      selectedDishIds: [1, 2, 3], // Trio 1 pré-sélectionné par défaut
-      selectedCheeseIds: ['cheese_frais'],
-      selectedDessertIds: ['dessert_poire'],
-      checkedShoppingKeys: new Set(),
-      activeTab: 'menu',
-    };
+  // Date de naissance d'Enoch pour calcul dynamique de l'âge
+  const ENOCH_DOB = new Date(2025, 9, 22); // 22 octobre 2025
 
-    /* =========================================================================
-       3. FONCTIONS DE RENDU PRINCIPAL
-       ========================================================================= */
+  function getEnochAgeMonths() {
+    const now = new Date();
+    let months = (now.getFullYear() - ENOCH_DOB.getFullYear()) * 12 + (now.getMonth() - ENOCH_DOB.getMonth());
+    if (now.getDate() < ENOCH_DOB.getDate()) months--;
+    return Math.max(12, months);
+  }
 
-    function renderAll() {
-      renderTrioButtons();
-      renderDishesChecklist();
-      renderExtrasChecklist();
-      renderCountersAndFeedback();
-      renderMenuCard();
-      renderShoppingList();
-      renderRecipes();
-    }
+  function detectSeason() {
+    const m = new Date().getMonth(); // 0=Jan ... 11=Déc
+    if (m === 11 || m <= 1) return "hiver";
+    if (m >= 2 && m <= 4) return "printemps";
+    if (m >= 5 && m <= 7) return "ete";
+    return "automne";
+  }
 
-    /**
-     * Affiche les 3 boutons de pré-sélection "Trios Logistiques Otera"
-     */
-    function renderTrioButtons() {
-      const container = document.getElementById('trio-buttons-container');
-      const currentSorted = [...state.selectedDishIds].sort((a, b) => a - b).join(',');
-
-      container.innerHTML = TRIOS.map((trio) => {
-        const isActive = trio.dishIds.join(',') === currentSorted;
-        return `
-          <button
-            type="button"
-            onclick="selectTrio('${trio.id}')"
-            class="w-full text-left px-3.5 py-2.5 rounded-xl border transition cursor-pointer ${
-              isActive
-                ? 'bg-sage-50 border-sage-500 ring-1 ring-sage-500/40'
-                : 'bg-cream/60 border-taupe-200/80 hover:border-sage-400 hover:bg-sage-50/40'
-            }"
-          >
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-sm font-bold ${isActive ? 'text-sage-700' : 'text-taupe-700'}">
-                ${trio.name}
-              </span>
-              ${
-                isActive
-                  ? '<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sage-500 text-white">Actif</span>'
-                  : ''
-              }
-            </div>
-            <p class="text-xs text-taupe-500 mt-0.5">${trio.subtitle}</p>
-          </button>
-        `;
-      }).join('');
-    }
-
-    /**
-     * Affiche la liste des 9 plats avec cases à cocher
-     */
-    function renderDishesChecklist() {
-      const container = document.getElementById('dishes-checklist');
-      container.innerHTML = DISHES.map((dish) => {
-        const checked = state.selectedDishIds.includes(dish.id);
-        const catStyles = {
-          Poisson: 'bg-sky-50 text-sky-700 border-sky-200/70',
-          Volaille: 'bg-amber-50 text-amber-800 border-amber-200/70',
-          Viande: 'bg-rose-50 text-rose-800 border-rose-200/70',
-          Œufs: 'bg-yellow-50 text-yellow-800 border-yellow-200/70',
-        };
-        const badgeClass = catStyles[dish.category] || 'bg-linen text-taupe-600 border-taupe-200';
-
-        return `
-          <label
-            class="flex items-start gap-3 p-3 rounded-xl border transition cursor-pointer ${
-              checked
-                ? 'bg-sage-50/70 border-sage-400/80'
-                : 'bg-cream/40 border-taupe-200/60 hover:bg-cream'
-            }"
-          >
-            <input
-              type="checkbox"
-              class="custom-checkbox mt-0.5 shrink-0"
-              ${checked ? 'checked' : ''}
-              onchange="toggleDish(${dish.id})"
-            />
-            <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1">
-                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${badgeClass}">
-                  ${dish.category}
-                </span>
-                <span class="text-[10px] font-semibold text-taupe-400">
-                  ${dish.trio} • ${dish.cooking}
-                </span>
-              </div>
-              <p class="text-sm leading-snug ${checked ? 'font-semibold text-taupe-700' : 'text-taupe-600'}">
-                ${dish.title}
-              </p>
-            </div>
-          </label>
-        `;
-      }).join('');
-    }
-
-    /**
-     * Affiche les cases à cocher optionnelles pour Fromages & Desserts
-     */
-    function renderExtrasChecklist() {
-      const cheesesContainer = document.getElementById('cheeses-checklist');
-      cheesesContainer.innerHTML = CHEESES.map((item) => {
-        const checked = state.selectedCheeseIds.includes(item.id);
-        return `
-          <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-linen/70 cursor-pointer transition">
-            <input
-              type="checkbox"
-              class="custom-checkbox shrink-0"
-              ${checked ? 'checked' : ''}
-              onchange="toggleExtra('cheese', '${item.id}')"
-            />
-            <span class="text-sm ${checked ? 'font-semibold text-taupe-700' : 'text-taupe-600'}">
-              ${item.label}
-            </span>
-          </label>
-        `;
-      }).join('');
-
-      const dessertsContainer = document.getElementById('desserts-checklist');
-      dessertsContainer.innerHTML = DESSERTS.map((item) => {
-        const checked = state.selectedDessertIds.includes(item.id);
-        return `
-          <label class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-linen/70 cursor-pointer transition">
-            <input
-              type="checkbox"
-              class="custom-checkbox shrink-0"
-              ${checked ? 'checked' : ''}
-              onchange="toggleExtra('dessert', '${item.id}')"
-            />
-            <span class="text-sm ${checked ? 'font-semibold text-taupe-700' : 'text-taupe-600'}">
-              ${item.label}
-            </span>
-          </label>
-        `;
-      }).join('');
-    }
-
-    /**
-     * Met à jour les compteurs et le message d'accompagnement doux
-     */
-    function renderCountersAndFeedback() {
-      const count = state.selectedDishIds.length;
-      const headerBadge = document.getElementById('header-selection-badge');
-      const pill = document.getElementById('dish-counter-pill');
-      const feedback = document.getElementById('selection-feedback');
-
-      headerBadge.textContent = `${count} / 3 plats sélectionnés`;
-      pill.textContent = `${count} / 3`;
-
-      if (count === 3) {
-        headerBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-sage-100 text-sage-700';
-        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-sage-100 text-sage-700';
-        feedback.className = 'text-xs mb-3 min-h-[1.25rem] text-sage-600 font-medium';
-        feedback.textContent = 'Parfait ! 3 plats sélectionnés pour la carte de la semaine.';
-      } else if (count < 3) {
-        headerBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-taupe-100 text-taupe-600';
-        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-taupe-100 text-taupe-600';
-        feedback.className = 'text-xs mb-3 min-h-[1.25rem] text-taupe-500 font-medium';
-        const remaining = 3 - count;
-        feedback.textContent = count === 0
-          ? 'Cochez jusqu\'à 3 plats ou choisissez un Trio Logistique ci-dessus.'
-          : `Encore ${remaining} plat${remaining > 1 ? 's' : ''} pour une carte hebdomadaire complète.`;
-      } else {
-        headerBadge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
-        pill.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
-        feedback.className = 'text-xs mb-3 min-h-[1.25rem] text-amber-700 font-medium';
-        feedback.textContent = `Petit conseil : 3 plats suffisent pour la semaine (${count} cochés actuellement).`;
-      }
-    }
-
-    /**
-     * Met à jour en temps réel la carte de restaurant imprimable
-     */
-    function renderMenuCard() {
-      const weekDisplay = document.getElementById('menu-week-display');
-      weekDisplay.textContent = state.weekLabel.trim() || 'Menu de la semaine';
-
-      const selectedDishes = DISHES.filter((d) => state.selectedDishIds.includes(d.id));
-      const selectedCheeses = CHEESES.filter((c) => state.selectedCheeseIds.includes(c.id));
-      const selectedDesserts = DESSERTS.filter((d) => state.selectedDessertIds.includes(d.id));
-
-      const body = document.getElementById('menu-card-body');
-      let html = '';
-
-      // Section 1 : LA CARTE DE LA SEMAINE
-      html += `
-        <section>
-          <h3 class="font-serif text-sm sm:text-base font-semibold tracking-[0.22em] uppercase text-taupe-700 mb-3 pl-[0.22em]">
-            LA CARTE DE LA SEMAINE
-          </h3>
-          ${
-            selectedDishes.length > 0
-              ? `<div class="space-y-3.5">
-                  ${selectedDishes
-                    .map(
-                      (dish, idx) => `
-                      <div class="px-2">
-                        <p class="font-serif italic text-base sm:text-[17px] leading-relaxed text-taupe-600">
-                          ${dish.title}
-                        </p>
-                        ${
-                          idx < selectedDishes.length - 1
-                            ? '<div class="w-1.5 h-1.5 rounded-full bg-gold/60 mx-auto mt-3"></div>'
-                            : ''
-                        }
-                      </div>
-                    `
-                    )
-                    .join('')}
-                </div>`
-              : `<p class="font-serif italic text-base text-taupe-400">
-                  Sélectionnez vos plats dans le panneau de gauche pour composer le menu d'Enoch.
-                </p>`
-          }
-        </section>
-      `;
-
-      // Section 2 : FROMAGES & LAITAGES (si sélectionné)
-      if (selectedCheeses.length > 0) {
-        html += `
-          <section>
-            <h3 class="font-serif text-sm sm:text-base font-semibold tracking-[0.22em] uppercase text-taupe-700 mb-2 pl-[0.22em]">
-              FROMAGES &amp; LAITAGES
-            </h3>
-            <div class="space-y-1">
-              ${selectedCheeses
-                .map(
-                  (c) => `
-                  <p class="font-serif italic text-base text-taupe-600 leading-relaxed">
-                    ${c.label}
-                  </p>
-                `
-                )
-                .join('')}
-            </div>
-          </section>
-        `;
-      }
-
-      // Section 3 : DESSERTS DE SAISON (si sélectionné)
-      if (selectedDesserts.length > 0) {
-        html += `
-          <section>
-            <h3 class="font-serif text-sm sm:text-base font-semibold tracking-[0.22em] uppercase text-taupe-700 mb-2 pl-[0.22em]">
-              DESSERTS DE SAISON
-            </h3>
-            <div class="space-y-1">
-              ${selectedDesserts
-                .map(
-                  (d) => `
-                  <p class="font-serif italic text-base text-taupe-600 leading-relaxed">
-                    ${d.label}
-                  </p>
-                `
-                )
-                .join('')}
-            </div>
-          </section>
-        `;
-      }
-
-      body.innerHTML = html;
-    }
-
-    /**
-     * Calcule et fusionne les ingrédients par rayon Otera
-     */
-    function getMergedShoppingByAisle() {
-      const map = new Map();
-
-      const addIngredient = (ing, sourceLabel) => {
-        if (map.has(ing.key)) {
-          const existing = map.get(ing.key);
-          existing.count += 1;
-          if (!existing.sources.includes(sourceLabel)) {
-            existing.sources.push(sourceLabel);
-          }
-        } else {
-          map.set(ing.key, {
-            key: ing.key,
-            name: ing.name,
-            aisle: ing.aisle,
-            count: 1,
-            sources: [sourceLabel],
-          });
+  // =========================================================================
+  // BASE DE DONNÉES LOCALE 4 SAISONS (HAUTS-DE-FRANCE / OTERA SECLIN)
+  // =========================================================================
+  const SEASONAL_DATA = {
+    hiver: {
+      label: "Hiver",
+      cheeses: [
+        "Comté affiné en fines lamelles",
+        "Mimolette jeune des Flandres",
+        "Fromage frais fermier & ciboulette",
+        "Saint-Nectaire pasteurisé en dés"
+      ],
+      desserts: [
+        "Poire Conférence vapeur à la vanille",
+        "Quartiers de pomme Belchard rôtis à la cannelle",
+        "Suprêmes de clémentine fraîche",
+        "Banane fondante écrasée à la fourchette"
+      ],
+      trios: [
+        { name: "Trio Terroir du Nord", ids: ["h1", "h2", "h3"] },
+        { name: "Trio Douceurs d'Hiver", ids: ["h4", "h5", "h6"] }
+      ],
+      dishes: [
+        {
+          id: "h1", title: "Cabillaud & Fondue de Poireaux",
+          subtitle: "Dos de cabillaud vapeur, fondue de poireaux des Flandres et riz rond crémeux",
+          cooking: "Vapeur & Casserole",
+          ingredients: [
+            { name: "Dos de cabillaud", qty: "120 g", aisle: "Boucherie & Poissonnerie" },
+            { name: "Poireaux", qty: "2 blancs", aisle: "Primeur" },
+            { name: "Riz rond", qty: "80 g", aisle: "Crèmerie & Épicerie" },
+            { name: "Crème fraîche entière", qty: "2 c.à.s", aisle: "Crèmerie & Épicerie" }
+          ],
+          steps: [
+            "Émincer finement les blancs de poireaux et les cuire 18 min au cuiseur vapeur (étage bas).",
+            "Ajouter le cabillaud sur l'étage supérieur pour les 8 dernières minutes.",
+            "Cuire le riz rond bien tendre à la casserole, mélanger avec la crème et les poireaux."
+          ],
+          tip: "Effeuiller le cabillaud en gros flocons vérifiés sans arêtes."
+        },
+        {
+          id: "h2", title: "Émincé de Volaille & Panais Rôtis",
+          subtitle: "Suprême de volaille fermière, bâtonnets de panais rôtis et pommes de terre grenaille",
+          cooking: "Four",
+          ingredients: [
+            { name: "Filet de poulet fermier", qty: "120 g", aisle: "Boucherie & Poissonnerie" },
+            { name: "Panais", qty: "2 pièces", aisle: "Primeur" },
+            { name: "Pommes de terre grenaille", qty: "200 g", aisle: "Primeur" },
+            { name: "Huile de colza", qty: "1 c.à.s", aisle: "Crèmerie & Épicerie" }
+          ],
+          steps: [
+            "Couper les panais en bâtonnets et les grenailles en deux. Enrober d'huile et rôtir 25 min à 180°C.",
+            "Cuire le poulet en papillote au four 15 min pour qu'il reste très moelleux.",
+            "Détailler la volaille en petits dés fondants."
+          ],
+          tip: "Les bâtonnets de panais rôtis sont parfaits pour la préhension autonome."
+        },
+        {
+          id: "h3", title: "Mijoté de Veau aux Carottes & Polenta",
+          subtitle: "Tendrons de veau fondants, carottes des sables et polenta douce au beurre",
+          cooking: "Casserole",
+          ingredients: [
+            { name: "Veau à mijoter", qty: "120 g", aisle: "Boucherie & Poissonnerie" },
+            { name: "Carottes des sables", qty: "3 pièces", aisle: "Primeur" },
+            { name: "Polenta fine", qty: "60 g", aisle: "Crèmerie & Épicerie" },
+            { name: "Beurre doux", qty: "15 g", aisle: "Crèmerie & Épicerie" }
+          ],
+          steps: [
+            "Mijoter le veau et les rondelles de carottes à couvert avec un fond d'eau 40 min.",
+            "Cuire la polenta 5 min dans l'eau frémissante avec une noisette de beurre.",
+            "Couper la viande très finement contre la fibre."
+          ],
+          tip: "La polenta peut être servie en cubes tièdes faciles à attraper."
+        },
+        {
+          id: "h4", title: "Saumon Vapeur & Butternut au Thym",
+          subtitle: "Pavé de saumon doux, dés de courge butternut et petites pâtes étoiles",
+          cooking: "Vapeur & Casserole",
+          ingredients: [
+            { name: "Pavé de saumon", qty: "120 g", aisle: "Boucherie & Poissonnerie" },
+            { name: "Courge butternut", qty: "250 g", aisle: "Primeur" },
+            { name: "Petites pâtes", qty: "80 g", aisle: "Crèmerie & Épicerie" }
+          ],
+          steps: [
+            "Cuire les dés de butternut 15 min à la vapeur avec une pincée de thym.",
+            "Ajouter le saumon 8 min sur le plateau supérieur.",
+            "Cuire les pâtes bien fondantes et mélanger avec un filet d'huile."
+          ],
+          tip: "Les dés de butternut doivent s'écraser sans effort entre deux doigts."
+        },
+        {
+          id: "h5", title: "Omelette Moelleuse aux Endives Braisées",
+          subtitle: "Omelette fermière baveuse à cœur cuit, endives douces et pommes de terre vapeur",
+          cooking: "Vapeur & Casserole",
+          ingredients: [
+            { name: "Œufs fermiers", qty: "2 pièces", aisle: "Crèmerie & Épicerie" },
+            { name: "Endives du Nord", qty: "2 pièces", aisle: "Primeur" },
+            { name: "Pommes de terre grenaille", qty: "150 g", aisle: "Primeur" },
+            { name: "Beurre doux", qty: "10 g", aisle: "Crèmerie & Épicerie" }
+          ],
+          steps: [
+            "Retirer le cône amer des endives, les émincer et les braiser doucement au beurre 20 min.",
+            "Cuire les pommes de terre à la vapeur 20 min.",
+            "Cuire l'omelette à feu doux jusqu'à cuisson complète et découper en lanières."
+          ],
+          tip: "Ajouter une goutte de jus d'orange sur les endives adoucit l'amertume."
+        },
+        {
+          id: "h6", title: "Hachis Parmentier de Bœuf & Patate Douce",
+          subtitle: "Effiloché de bœuf tendre sous son écrasé de patate douce et carotte",
+          cooking: "Vapeur & Four",
+          ingredients: [
+            { name: "Bœuf haché 5%", qty: "120 g", aisle: "Boucherie & Poissonnerie" },
+            { name: "Patate douce", qty: "200 g", aisle: "Primeur" },
+            { name: "Carottes des sables", qty: "2 pièces", aisle: "Primeur" }
+          ],
+          steps: [
+            "Cuire patate douce et carottes en dés 18 min à la vapeur puis écraser grossièrement.",
+            "Saisir doucement le bœuf à la poêle avec un filet d'eau.",
+            "Monter en ramequin et gratiner 10 min à 180°C."
+          ],
+          tip: "Garder une texture écrasée à la fourchette, pas lisse."
         }
-      };
-
-      DISHES.filter((d) => state.selectedDishIds.includes(d.id)).forEach((dish) => {
-        dish.ingredients.forEach((ing) => addIngredient(ing, `Plat ${dish.id}`));
-      });
-
-      CHEESES.filter((c) => state.selectedCheeseIds.includes(c.id)).forEach((cheese) => {
-        cheese.ingredients.forEach((ing) => addIngredient(ing, 'Laitage'));
-      });
-
-      DESSERTS.filter((d) => state.selectedDessertIds.includes(d.id)).forEach((dessert) => {
-        dessert.ingredients.forEach((ing) => addIngredient(ing, 'Dessert'));
-      });
-
-      return AISLES.map((aisle) => {
-        const items = Array.from(map.values())
-          .filter((item) => item.aisle === aisle.id)
-          .sort((a, b) => a.name.localeCompare(b.name, 'fr'));
-        return { ...aisle, items };
-      }).filter((group) => group.items.length > 0);
-    }
-
-    /**
-     * Affiche la liste de courses interactive par rayon Otera
-     */
-    function renderShoppingList() {
-      const container = document.getElementById('shopping-list-container');
-      const grouped = getMergedShoppingByAisle();
-
-      if (grouped.length === 0) {
-        container.innerHTML = `
-          <div class="text-center py-10 px-4 bg-cream rounded-xl border border-dashed border-taupe-200">
-            <p class="font-serif italic text-xl text-taupe-500">Votre panier Otera est vide.</p>
-            <p class="text-sm text-taupe-400 mt-1">Sélectionnez au moins un plat à gauche pour générer votre liste de courses.</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = grouped
-        .map(
-          (group) => `
-          <div class="bg-cream/70 rounded-2xl border border-taupe-200/60 p-4">
-            <h3 class="flex items-center gap-2 font-serif text-xl font-semibold text-taupe-700 mb-3">
-              <span>${group.emoji}</span>
-              <span>${group.label}</span>
-              <span class="ml-auto text-xs font-sans font-semibold text-taupe-400">
-                ${group.items.length} article${group.items.length > 1 ? 's' : ''}
-              </span>
-            </h3>
-            <ul class="space-y-2">
-              ${group.items
-                .map((item) => {
-                  const isDone = state.checkedShoppingKeys.has(item.key);
-                  return `
-                    <li>
-                      <label class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-white border border-taupe-200/50 hover:border-sage-300 cursor-pointer transition">
-                        <div class="flex items-center gap-3 min-w-0">
-                          <input
-                            type="checkbox"
-                            class="custom-checkbox shrink-0"
-                            ${isDone ? 'checked' : ''}
-                            onchange="toggleShoppingItem('${item.key}')"
-                          />
-                          <span class="text-sm ${
-                            isDone ? 'line-through text-taupe-400' : 'text-taupe-700 font-medium'
-                          }">
-                            ${item.name}
-                          </span>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                          ${
-                            item.count > 1
-                              ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sage-100 text-sage-700" title="Utilisé dans : ${item.sources.join(', ')}">
-                                  ×${item.count} recettes
-                                </span>`
-                              : `<span class="text-[11px] text-taupe-400 hidden sm:inline">
-                                  ${item.sources[0]}
-                                </span>`
-                          }
-                        </div>
-                      </label>
-                    </li>
-                  `;
-                })
-                .join('')}
-            </ul>
-          </div>
-        `
-        )
-        .join('');
-    }
-
-    /**
-     * Affiche les fiches recettes complètes pour les plats cochés
-     */
-    function renderRecipes() {
-      const container = document.getElementById('recipes-container');
-      const selectedDishes = DISHES.filter((d) => state.selectedDishIds.includes(d.id));
-
-      if (selectedDishes.length === 0) {
-        container.innerHTML = `
-          <div class="bg-white rounded-2xl border border-taupe-200/70 p-10 text-center">
-            <p class="font-serif italic text-xl text-taupe-500">Aucun plat sélectionné pour le moment.</p>
-            <p class="text-sm text-taupe-400 mt-1">Cochez les plats de la semaine pour afficher leurs fiches recettes détaillées.</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = selectedDishes
-        .map(
-          (dish, index) => `
-          <article class="bg-white rounded-2xl border border-taupe-200/70 p-5 sm:p-6 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-sage-100 text-sage-700">
-                  Plat ${index + 1} • ${dish.category}
-                </span>
-                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-linen text-taupe-600">
-                  🍳 ${dish.cooking}
-                </span>
-              </div>
-              <span class="text-xs font-semibold text-taupe-400">${dish.trio}</span>
-            </div>
-
-            <h3 class="font-serif text-2xl font-semibold text-taupe-700 leading-snug mb-4">
-              ${dish.title}
-            </h3>
-
-            <!-- Ingrédients de la recette -->
-            <div class="mb-4 bg-cream rounded-xl p-3.5 border border-taupe-200/50">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-taupe-500 mb-2">
-                Ingrédients Otera
-              </h4>
-              <div class="flex flex-wrap gap-1.5">
-                ${dish.ingredients
-                  .map(
-                    (ing) => `
-                    <span class="text-xs px-2.5 py-1 rounded-lg bg-white border border-taupe-200/70 text-taupe-700">
-                      ${ing.name}
-                    </span>
-                  `
-                  )
-                  .join('')}
-              </div>
-            </div>
-
-            <!-- Étapes -->
-            <div class="mb-4">
-              <h4 class="text-xs font-bold uppercase tracking-wider text-taupe-500 mb-2.5">
-                Préparation pas à pas
-              </h4>
-              <ol class="space-y-2">
-                ${dish.steps
-                  .map(
-                    (step, i) => `
-                    <li class="flex items-start gap-2.5 text-sm text-taupe-600 leading-relaxed">
-                      <span class="w-5 h-5 rounded-full bg-sage-500 text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                        ${i + 1}
-                      </span>
-                      <span>${step}</span>
-                    </li>
-                  `
-                  )
-                  .join('')}
-              </ol>
-            </div>
-
-            <!-- Astuce texture morceaux -->
-            <div class="rounded-xl bg-amber-50/70 border border-amber-200/70 p-3.5 text-xs sm:text-sm text-taupe-700">
-              <strong class="text-amber-900">Astuce morceaux (13 mois) :</strong> ${dish.textureTip}
-            </div>
-          </article>
-        `
-        )
-        .join('');
-    }
-
-    /* =========================================================================
-       4. INTERACTIONS UTILISATEUR
-       ========================================================================= */
-
-    function selectTrio(trioId) {
-      const trio = TRIOS.find((t) => t.id === trioId);
-      if (!trio) return;
-      state.selectedDishIds = [...trio.dishIds];
-      renderAll();
-      showToast(`${trio.name} sélectionné !`);
-    }
-
-    function toggleDish(dishId) {
-      if (state.selectedDishIds.includes(dishId)) {
-        state.selectedDishIds = state.selectedDishIds.filter((id) => id !== dishId);
-      } else {
-        state.selectedDishIds.push(dishId);
-        state.selectedDishIds.sort((a, b) => a - b);
-      }
-      renderAll();
-    }
-
-    function toggleExtra(type, id) {
-      const listKey = type === 'cheese' ? 'selectedCheeseIds' : 'selectedDessertIds';
-      if (state[listKey].includes(id)) {
-        state[listKey] = state[listKey].filter((item) => item !== id);
-      } else {
-        state[listKey].push(id);
-      }
-      renderAll();
-    }
-
-    function toggleShoppingItem(key) {
-      if (state.checkedShoppingKeys.has(key)) {
-        state.checkedShoppingKeys.delete(key);
-      } else {
-        state.checkedShoppingKeys.add(key);
-      }
-      renderShoppingList();
-    }
-
-    function clearCheckedShoppingItems() {
-      state.checkedShoppingKeys.clear();
-      renderShoppingList();
-      showToast('Cases de la liste de courses réinitialisées.');
-    }
-
-    function switchTab(tabName) {
-      state.activeTab = tabName;
-      const tabs = ['menu', 'shopping', 'recipes'];
-
-      tabs.forEach((name) => {
-        const panel = document.getElementById(`panel-${name}`);
-        const btn = document.getElementById(`tab-btn-${name}`);
-        const isActive = name === tabName;
-
-        panel.classList.toggle('hidden', !isActive);
-        btn.setAttribute('aria-selected', String(isActive));
-
-        if (isActive) {
-          btn.className = 'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer bg-sage-500 text-white shadow-sm';
-        } else {
-          btn.className = 'tab-btn flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer text-taupe-600 hover:bg-linen';
+      ]
+    },
+    printemps: {
+      label: "Printemps",
+      cheeses: ["Chèvre frais doux", "Comté jeune en bâtonnets", "Yaourt fermier nature"],
+      desserts: ["Fraises gariguettes coupées en quartiers", "Compotée de rhubarbe douce & pomme", "Banane en rondelles"],
+      trios: [
+        { name: "Trio Jardins de Printemps", ids: ["p1", "p2", "p3"] }
+      ],
+      dishes: [
+        {
+          id: "p1", title: "Lieu Noir & Petits Pois Frais",
+          subtitle: "Filet de lieu noir vapeur, petits pois tendres et pommes de terre nouvelles",
+          cooking: "Vapeur",
+          ingredients: [
+            { name: "Filet de lieu noir", qty: "120 g", aisle: "Boucherie & Poissonnerie" },
+            { name: "Petits pois frais", qty: "200 g", aisle: "Primeur" },
+            { name: "Pommes de terre nouvelles", qty: "180 g", aisle: "Primeur" }
+          ],
+          steps: [
+            "Cuire les pommes de terre nouvelles et les petits pois 18 min à la vapeur.",
+            "Ajouter le lieu noir 7 min sur l'étage supérieur.",
+            "Écraser légèrement les petits pois à la fourchette avant de servir."
+          ],
+          tip: "Toujours aplatir les petits pois pour éviter tout risque de fausse route."
+        },
+        {
+          id: "p2", title: "Volaille Citronnée & Carottes Fanes",
+          subtitle: "Émincé de poulet, carottes fanes glacées et semoule fine",
+          cooking: "Vapeur & Casserole",
+          ingredients: [
+            { name: "Filet de poulet fermier", qty: "120 g", aisle: "Boucherie & Poissonnerie" },
+            { name: "Carottes fanes", qty: "1 botte", aisle: "Primeur" },
+            { name: "Semoule fine", qty: "60 g", aisle: "Crèmerie & Épicerie" }
+          ],
+          steps: [
+            "Cuire les carottes en bâtonnets 15 min à la vapeur.",
+            "Pocher le poulet 12 min puis couper en dés.",
+            "Gonfler la semoule dans l'eau chaude avec un filet d'huile d'olive."
+          ],
+          tip: "Servir la semoule légèrement humide pour faciliter la prise à la cuillère."
+        },
+        {
+          id: "p3", title: "Flan d'Épinards Frais & Riz Basmati",
+          subtitle: "Petits flans aux pousses d'épinards, œufs fermiers et riz basmati fondant",
+          cooking: "Four & Casserole",
+          ingredients: [
+            { name: "Œufs fermiers", qty: "2 pièces", aisle: "Crèmerie & Épicerie" },
+            { name: "Épinards frais", qty: "150 g", aisle: "Primeur" },
+            { name: "Riz basmati", qty: "80 g", aisle: "Crèmerie & Épicerie" },
+            { name: "Crème fraîche entière", qty: "2 c.à.s", aisle: "Crèmerie & Épicerie" }
+          ],
+          steps: [
+            "Tomber les épinards 3 min à la vapeur et hacher grossièrement.",
+            "Battre les œufs avec la crème et les épinards, cuire en moules à muffins 18 min à 180°C.",
+            "Servir avec le riz bien cuit."
+          ],
+          tip: "Les mini-flans se tiennent parfaitement dans la main."
         }
-      });
+      ]
+    },
+    ete: {
+      label: "Été",
+      cheeses: ["Mozzarella di bufala en petits dés", "Fromage blanc fermier", "Emmental en lamelles"],
+      desserts: ["Pêche bien mûre en quartiers", "Melon fondant en bâtonnets", "Framboises fraîches"],
+      trios: [
+        { name: "Trio Soleil d'Été", ids: ["e1", "e2", "e3"] }
+      ],
+      dishes: [
+        {
+          id: "e1", title: "Courgettes Fondantes & Dinde au Basilic",
+          subtitle: "Dés de dinde vapeur, courgettes du jardin au basilic et pâtes coquillettes",
+          cooking: "Vapeur & Casserole",
+          ingredients: [
+            { name: "Escalope de dinde", qty: "120 g", aisle: "Boucherie & Poissonnerie" },
+            { name: "Courgettes", qty: "2 pièces", aisle: "Primeur" },
+            { name: "Coquillettes", qty: "80 g", aisle: "Crèmerie & Épicerie" }
+          ],
+          steps: [
+            "Cuire les courgettes en demi-rondelles 12 min à la vapeur avec la dinde en dés.",
+            "Cuire les coquillettes bien tendres et parsemer de basilic ciselé."
+          ],
+          tip: "Peler une bande sur deux de la courgette pour plus de digestibilité."
+        },
+        {
+          id: "e2", title: "Merlu Vapeur & Ratatouille Douce",
+          subtitle: "Dos de merlu, ratatouille fondante sans peau et polenta crémeuse",
+          cooking: "Vapeur & Casserole",
+          ingredients: [
+            { name: "Dos de merlu", qty: "120 g", aisle: "Boucherie & Poissonnerie" },
+            { name: "Courgettes", qty: "1 pièce", aisle: "Primeur" },
+            { name: "Tomates mûres", qty: "2 pièces", aisle: "Primeur" },
+            { name: "Polenta fine", qty: "60 g", aisle: "Crèmerie & Épicerie" }
+          ],
+          steps: [
+            "Monder les tomates et mijoter avec les dés de courgettes 20 min.",
+            "Cuire le merlu 8 min à la vapeur et préparer la polenta."
+          ],
+          tip: "Retirer la peau des tomates pour éviter qu'elle ne colle au palais."
+        },
+        {
+          id: "e3", title: "Haricots Verts Frais & Œuf Mollet Durci",
+          subtitle: "Haricots verts extra-fins, œuf fermier écrasé et pommes de terre vapeur",
+          cooking: "Vapeur & Casserole",
+          ingredients: [
+            { name: "Œufs fermiers", qty: "2 pièces", aisle: "Crèmerie & Épicerie" },
+            { name: "Haricots verts frais", qty: "180 g", aisle: "Primeur" },
+            { name: "Pommes de terre nouvelles", qty: "150 g", aisle: "Primeur" }
+          ],
+          steps: [
+            "Cuire haricots verts et pommes de terre 18 min à la vapeur.",
+            "Cuire les œufs 9 min à l'eau bouillante, couper en quartiers."
+          ],
+          tip: "Couper les haricots verts en tronçons de 2 cm."
+        }
+      ]
+    },
+    automne: {
+      label: "Automne",
+      cheeses: ["Comté doux en lamelles", "Maroilles très doux (option terroir)", "Fromage frais fermier"],
+      desserts: ["Poire rôtie à la vanille", "Pomme vapeur en quartiers", "Raisin coupé en 4 sans pépins"],
+      trios: [
+        { name: "Trio Récoltes d'Automne", ids: ["a1", "a2", "a3"] }
+      ],
+      dishes: [
+        {
+          id: "a1", title: "Potimarron Rôti & Poulet Fermier",
+          subtitle: "Quartiers de potimarron rôti, émincé de poulet fermier et riz complet tendre",
+          cooking: "Four & Casserole",
+          ingredients: [
+            { name: "Filet de poulet fermier", qty: "120 g", aisle: "Boucherie & Poissonnerie" },
+            { name: "Potimarron", qty: "300 g", aisle: "Primeur" },
+            { name: "Riz rond", qty: "80 g", aisle: "Crèmerie & Épicerie" }
+          ],
+          steps: [
+            "Rôtir les dés de potimarron 25 min à 180°C avec un filet d'huile de colza.",
+            "Cuire le poulet à la vapeur 12 min et le riz à la casserole."
+          ],
+          tip: "La peau du potimarron bio devient fondante, mais vous pouvez la retirer si besoin."
+        },
+        {
+          id: "a2", title: "Cabillaud & Brocoli Vapeur",
+          subtitle: "Dos de cabillaud, fleurettes de brocoli fondantes et pommes de terre grenaille",
+          cooking: "Vapeur",
+          ingredients: [
+            { name: "Dos de cabillaud", qty: "120 g", aisle: "Boucherie & Poissonnerie" },
+            { name: "Brocoli", qty: "1/2 tête", aisle: "Primeur" },
+            { name: "Pommes de terre grenaille", qty: "180 g", aisle: "Primeur" }
+          ],
+          steps: [
+            "Cuire les grenailles 20 min à la vapeur, ajouter les fleurettes de brocoli à mi-cuisson.",
+            "Ajouter le cabillaud sur les 7 dernières minutes."
+          ],
+          tip: "Les fleurettes de brocoli font d'excellents « petits arbres » à manger avec les doigts."
+        },
+        {
+          id: "a3", title: "Bœuf Tendre aux Champignons & Pâtes",
+          subtitle: "Émincé de bœuf, champignons de Paris mijotés et petites pâtes fondantes",
+          cooking: "Casserole",
+          ingredients: [
+            { name: "Bœuf haché 5%", qty: "120 g", aisle: "Boucherie & Poissonnerie" },
+            { name: "Champignons de Paris", qty: "150 g", aisle: "Primeur" },
+            { name: "Petites pâtes", qty: "80 g", aisle: "Crèmerie & Épicerie" }
+          ],
+          steps: [
+            "Émincer finement les champignons et les faire fondre à la casserole avec le bœuf.",
+            "Mélanger aux pâtes cuites bien tendres avec un filet d'huile d'olive."
+          ],
+          tip: "Bien cuire les champignons pour qu'ils soient souples sous la dent."
+        }
+      ]
     }
+  };
 
-    /**
-     * S'assure que l'onglet Carte est visible avant de lancer l'impression
-     */
-    function triggerPrintMenu() {
-      if (state.activeTab !== 'menu') {
-        switchTab('menu');
-      }
-      setTimeout(() => {
-        window.print();
-      }, 80);
-    }
+  let currentSeason = detectSeason();
+  let selectedIds = [];
 
-    /**
-     * Copie la liste de courses formatée dans le presse-papiers (compatible iFrame)
-     */
-    function copyShoppingList() {
-      const grouped = getMergedShoppingByAisle();
-      if (grouped.length === 0) {
-        showToast('Aucun article à copier pour le moment.');
-        return;
-      }
+  function init() {
+    const ageMonths = getEnochAgeMonths();
+    document.getElementById("enochAgeBadge").textContent = `${ageMonths} mois • Morceaux`;
 
-      const lines = [
-        `LE RESTAURANT D'ENOCH — Courses Otera Seclin`,
-        `${state.weekLabel}`,
-        '',
-      ];
-
-      grouped.forEach((group) => {
-        lines.push(`${group.emoji} ${group.label.toUpperCase()}`);
-        group.items.forEach((item) => {
-          const mark = state.checkedShoppingKeys.has(item.key) ? '[x]' : '[ ]';
-          const multi = item.count > 1 ? ` (×${item.count} recettes)` : '';
-          lines.push(`  ${mark} ${item.name}${multi}`);
-        });
-        lines.push('');
-      });
-
-      const textToCopy = lines.join('\n').trim();
-
-      try {
-        const textarea = document.createElement('textarea');
-        textarea.value = textToCopy;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-        showToast('Liste de courses Otera copiée !');
-      } catch (err) {
-        showToast('Impossible de copier automatiquement.');
-      }
-    }
-
-    let toastTimeout = null;
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      const toastMsg = document.getElementById('toast-message');
-      toastMsg.textContent = message;
-
-      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
-      toast.classList.add('translate-y-0', 'opacity-100');
-
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
-        toast.classList.remove('translate-y-0', 'opacity-100');
-      }, 2800);
-    }
-
-    /* =========================================================================
-       5. INITIALISATION
-       ========================================================================= */
-
-    document.addEventListener('DOMContentLoaded', () => {
-      const weekInput = document.getElementById('week-input');
-      weekInput.addEventListener('input', (e) => {
-        state.weekLabel = e.target.value;
-        renderMenuCard();
-      });
-
-      renderAll();
+    const seasonSelect = document.getElementById("seasonSelect");
+    seasonSelect.value = currentSeason;
+    seasonSelect.addEventListener("change", (e) => {
+      currentSeason = e.target.value;
+      loadSeason();
     });
-  </script>
+
+    const today = new Date();
+    const weekStr = `Semaine du ${today.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`;
+    const weekInput = document.getElementById("weekInput");
+    weekInput.value = weekStr;
+    weekInput.addEventListener("input", renderMenuCard);
+
+    loadSeason();
+  }
+
+  function loadSeason() {
+    const data = SEASONAL_DATA[currentSeason];
+    selectedIds = data.trios[0] ? [...data.trios[0].ids] : data.dishes.slice(0, 3).map(d => d.id);
+
+    const cheeseSel = document.getElementById("cheeseSelect");
+    cheeseSel.innerHTML = data.cheeses.map(c => `<option value="${c}">${c}</option>`).join("");
+    const dessertSel = document.getElementById("dessertSelect");
+    dessertSel.innerHTML = data.desserts.map(d => `<option value="${d}">${d}</option>`).join("");
+
+    renderTrios();
+    renderAll();
+  }
+
+  function renderTrios() {
+    const data = SEASONAL_DATA[currentSeason];
+    const container = document.getElementById("trioButtons");
+    container.innerHTML = data.trios.map((t, idx) =>
+      `<button onclick="applyTrio(${idx})">✨ ${t.name}</button>`
+    ).join("");
+  }
+
+  function applyTrio(idx) {
+    selectedIds = [...SEASONAL_DATA[currentSeason].trios[idx].ids];
+    renderAll();
+  }
+
+  function toggleDish(id) {
+    if (selectedIds.includes(id)) {
+      selectedIds = selectedIds.filter(x => x !== id);
+    } else {
+      if (selectedIds.length >= 3) {
+        selectedIds.shift();
+      }
+      selectedIds.push(id);
+    }
+    renderAll();
+  }
+
+  function renderAll() {
+    renderDishList();
+    renderMenuCard();
+    renderShoppingList();
+    renderRecipes();
+  }
+
+  function renderDishList() {
+    const data = SEASONAL_DATA[currentSeason];
+    document.getElementById("selectedCount").textContent = `${selectedIds.length} / 3 plats`;
+
+    const container = document.getElementById("dishList");
+    container.innerHTML = data.dishes.map(d => {
+      const checked = selectedIds.includes(d.id);
+      return `
+        <div class="dish-item ${checked ? 'selected' : ''}" onclick="toggleDish('${d.id}')">
+          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleDish('${d.id}')" />
+          <div>
+            <div class="dish-title">${d.title}</div>
+            <div class="dish-sub">${d.subtitle}</div>
+            <div class="dish-meta">
+              <span class="tag">🔥 ${d.cooking}</span>
+              ${d.isAI ? '<span class="tag ia">✨ Généré par IA</span>' : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function getSelectedDishes() {
+    const all = SEASONAL_DATA[currentSeason].dishes;
+    return selectedIds.map(id => all.find(d => d.id === id)).filter(Boolean);
+  }
+
+  function renderMenuCard() {
+    document.getElementById("cardWeekLabel").textContent = document.getElementById("weekInput").value || "Menu de la semaine";
+    const dishes = getSelectedDishes();
+    document.getElementById("cardDishes").innerHTML = dishes.length
+      ? dishes.map(d => `<div class="menu-entry">${d.subtitle}</div>`).join("")
+      : `<div class="menu-entry" style="color:var(--muted)">Sélectionnez jusqu'à 3 plats</div>`;
+
+    document.getElementById("cardCheese").textContent = document.getElementById("cheeseSelect").value;
+    document.getElementById("cardDessert").textContent = document.getElementById("dessertSelect").value;
+  }
+
+  function renderShoppingList() {
+    const dishes = getSelectedDishes();
+    const map = new Map();
+
+    dishes.forEach(d => {
+      d.ingredients.forEach(ing => {
+        const key = ing.name.trim().toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, { name: ing.name, aisle: ing.aisle || "Primeur", qtys: [ing.qty], count: 1 });
+        } else {
+          const item = map.get(key);
+          item.qtys.push(ing.qty);
+          item.count++;
+        }
+      });
+    });
+
+    const aisles = ["Primeur", "Boucherie & Poissonnerie", "Crèmerie & Épicerie"];
+    let html = "";
+    aisles.forEach(aisle => {
+      const items = [...map.values()].filter(i => i.aisle === aisle);
+      if (!items.length) return;
+      html += `<div class="aisle-title">${aisle}</div>`;
+      items.forEach(item => {
+        html += `
+          <div class="shop-item">
+            <label>
+              <input type="checkbox" />
+              <span>${item.name}${item.count > 1 ? `<span class="count-pill">×${item.count} recettes</span>` : ''}</span>
+            </label>
+            <span style="font-size:0.82rem; color:var(--muted);">${item.qtys.join(" + ")}</span>
+          </div>
+        `;
+      });
+    });
+
+    document.getElementById("shoppingListContainer").innerHTML = html || "<p class='subtext'>Aucun plat sélectionné.</p>";
+  }
+
+  function renderRecipes() {
+    const dishes = getSelectedDishes();
+    document.getElementById("recipesContainer").innerHTML = dishes.map(d => `
+      <div class="recipe-card">
+        <h3>${d.title}</h3>
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">Cuisson : ${d.cooking}</div>
+        <ol>${d.steps.map(s => `<li>${s}</li>`).join("")}</ol>
+        <div class="recipe-tip"><strong>Astuce morceaux :</strong> ${d.tip}</div>
+      </div>
+    `).join("") || "<p class='subtext'>Sélectionnez des plats pour voir les recettes.</p>";
+  }
+
+  function switchTab(tab) {
+    document.getElementById("tabShop").style.display = tab === "shop" ? "block" : "none";
+    document.getElementById("tabRecipes").style.display = tab === "recipes" ? "block" : "none";
+    document.getElementById("tabShopBtn").classList.toggle("active", tab === "shop");
+    document.getElementById("tabRecipesBtn").classList.toggle("active", tab === "recipes");
+  }
+
+  function copyShoppingList() {
+    const items = [...document.querySelectorAll("#shoppingListContainer .shop-item")].map(el => {
+      const name = el.querySelector("span").innerText;
+      const qty = el.querySelectorAll("span")[el.querySelectorAll("span").length - 1].innerText;
+      return `- ${name} (${qty})`;
+    });
+    navigator.clipboard.writeText("Courses Otera Seclin — Le Restaurant d'Enoch\n" + items.join("\n"))
+      .then(() => alert("Liste copiée dans le presse-papiers !"));
+  }
+
+  // =========================================================================
+  // APPEL AU PROXY CLOUDFLARE WORKER (GÉNÉRATION IA)
+  // =========================================================================
+  async function generateAIDishes() {
+    const status = document.getElementById("aiStatus");
+    const btn = document.getElementById("aiGenerateBtn");
+
+    if (!WORKER_URL || WORKER_URL.includes("COLLEZ_ICI")) {
+      status.className = "ai-status error";
+      status.textContent = "Configurez d'abord WORKER_URL dans index.html avec l'adresse de votre Cloudflare Worker.";
+      return;
+    }
+
+    const craving = document.getElementById("aiCraving").value.trim();
+    const month = new Date().toLocaleDateString("fr-FR", { month: "long" });
+
+    btn.disabled = true;
+    btn.textContent = "Création en cours...";
+    status.className = "ai-status";
+    status.textContent = "Le chef IA prépare 3 nouvelles recettes de saison...";
+
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          season: SEASONAL_DATA[currentSeason].label,
+          month: month,
+          ageMonths: getEnochAgeMonths(),
+          craving: craving
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !Array.isArray(data.dishes)) {
+        throw new Error(data.error || "Réponse invalide du serveur IA.");
+      }
+
+      const timestamp = Date.now();
+      const newDishes = data.dishes.map((d, i) => ({
+        ...d,
+        id: `ia-${timestamp}-${i}`,
+        isAI: true
+      }));
+
+      SEASONAL_DATA[currentSeason].dishes.unshift(...newDishes);
+      selectedIds = newDishes.map(d => d.id);
+
+      status.textContent = "3 nouveaux plats ajoutés et sélectionnés sur la carte !";
+      renderAll();
+    } catch (err) {
+      status.className = "ai-status error";
+      status.textContent = `Erreur : ${err.message}`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Générer 3 plats inédits";
+    }
+  }
+
+  init();
+</script>
 </body>
 </html>
