@@ -323,12 +323,12 @@
       </h2>
 
       <div class="ai-box">
-        <div style="font-weight:600; font-size:0.9rem;">✨ Inspiration IA sur-mesure (Plats + Goûters)</div>
+        <div style="font-weight:600; font-size:0.9rem;">✨ Inspiration IA hebdomadaire (Plats + Goûters)</div>
         <div class="ai-row">
           <input type="text" id="aiCraving" placeholder="Ingrédient ou envie (optionnel : ex. poireau, poire...)" />
-          <button class="ai-btn" id="aiGenerateBtn" onclick="generateAIMenu()">Générer 3 plats & 3 goûters</button>
+          <button class="ai-btn" id="aiGenerateBtn" onclick="generateAIMenu(false)">Générer 3 plats & 3 goûters</button>
         </div>
-        <div class="ai-status" id="aiStatus">Génère 3 plats de saison + 3 goûters sans sucre (dont 2 aux fruits).</div>
+        <div class="ai-status" id="aiStatus">Se renouvelle automatiquement chaque semaine (figé jusqu'à la semaine suivante).</div>
       </div>
 
       <div class="subtext">Trios logistiques (ingrédients mutualisés) :</div>
@@ -433,6 +433,16 @@
   const WORKER_URL = "https://enoch-menu-ia.lescot-jacquesomer.workers.dev";
   const ENOCH_DOB = new Date(2025, 9, 22);
 
+  // Calcule la clé de semaine ISO (ex: "2026-W49")
+  function getISOWeekKey(date = new Date()) {
+    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+    return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+  }
+
   function getEnochAgeMonths() {
     const now = new Date();
     let months = (now.getFullYear() - ENOCH_DOB.getFullYear()) * 12 + (now.getMonth() - ENOCH_DOB.getMonth());
@@ -528,23 +538,52 @@
     return Math.max(1, selectedIds.length);
   }
 
+  // Sauvegarde la sélection figée pour la semaine en cours
+  function saveWeeklySelection() {
+    localStorage.setItem("enoch_weekly_selection", JSON.stringify({
+      weekKey: getISOWeekKey(),
+      dishIds: selectedIds,
+      snackIds: selectedSnackIds
+    }));
+  }
+
   function init() {
     document.getElementById("enochAgeBadge").textContent = `${getEnochAgeMonths()} mois • Morceaux`;
     const seasonSelect = document.getElementById("seasonSelect");
     seasonSelect.value = currentSeason;
-    seasonSelect.addEventListener("change", (e) => { currentSeason = e.target.value; loadSeason(); });
+    seasonSelect.addEventListener("change", (e) => {
+      currentSeason = e.target.value;
+      loadSeason(false);
+    });
 
     const today = new Date();
     document.getElementById("weekInput").value = `Semaine du ${today.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`;
     document.getElementById("weekInput").addEventListener("input", renderMenuCard);
 
-    loadSeason();
+    loadSeason(true);
+
+    // Vérification de la rotation hebdomadaire automatique
+    const currentWeekKey = getISOWeekKey();
+    const lastAutoWeek = localStorage.getItem("enoch_last_auto_week");
+    if (lastAutoWeek !== currentWeekKey) {
+      generateAIMenu(true);
+    } else {
+      document.getElementById("aiStatus").textContent = `Menu de la semaine (${currentWeekKey}) figé jusqu'à lundi prochain.`;
+    }
   }
 
-  function loadSeason() {
+  function loadSeason(restoreSaved) {
     const data = SEASONAL_DATA[currentSeason];
-    selectedIds = data.trios[0] ? [...data.trios[0].ids] : data.dishes.slice(0, 3).map(d => d.id);
-    selectedSnackIds = data.snacks.slice(0, getTargetSnackCount()).map(s => s.id);
+    const currentWeekKey = getISOWeekKey();
+    const saved = JSON.parse(localStorage.getItem("enoch_weekly_selection") || "null");
+
+    if (restoreSaved && saved && saved.weekKey === currentWeekKey && Array.isArray(saved.dishIds) && saved.dishIds.length) {
+      selectedIds = saved.dishIds;
+      selectedSnackIds = Array.isArray(saved.snackIds) ? saved.snackIds : data.snacks.slice(0, getTargetSnackCount()).map(s => s.id);
+    } else {
+      selectedIds = data.trios[0] ? [...data.trios[0].ids] : data.dishes.slice(0, 3).map(d => d.id);
+      selectedSnackIds = data.snacks.slice(0, getTargetSnackCount()).map(s => s.id);
+    }
 
     const cheeseSel = document.getElementById("cheeseSelect");
     cheeseSel.innerHTML = data.cheeses.map(c => `<option value="${c}">${c}</option>`).join("");
@@ -563,6 +602,7 @@
   function applyTrio(idx) {
     selectedIds = [...SEASONAL_DATA[currentSeason].trios[idx].ids];
     syncSnacksToDishes();
+    saveWeeklySelection();
     renderAll();
   }
 
@@ -581,6 +621,7 @@
       selectedIds.push(id);
     }
     syncSnacksToDishes();
+    saveWeeklySelection();
     renderAll();
   }
 
@@ -592,6 +633,7 @@
       if (selectedSnackIds.length >= maxSnacks) selectedSnackIds.shift();
       selectedSnackIds.push(id);
     }
+    saveWeeklySelection();
     renderAll();
   }
 
@@ -647,7 +689,6 @@
     const maxSnacks = getTargetSnackCount();
     document.getElementById("selectedSnackCount").textContent = `${selectedSnackIds.length} / ${maxSnacks} goûters`;
 
-    // Vérification règle 2/3 fruits
     const selSnacks = getSelectedSnacks();
     const fruitCount = selSnacks.filter(s => s.isFruit).length;
     const minFruits = Math.ceil((selSnacks.length * 2) / 3);
@@ -708,6 +749,7 @@
     localStorage.removeItem("enoch_ai_snacks");
     selectedIds = selectedIds.filter(id => !id.startsWith("ia-"));
     selectedSnackIds = selectedSnackIds.filter(id => !id.startsWith("ia-s-"));
+    saveWeeklySelection();
     renderAll();
   }
 
@@ -822,16 +864,19 @@
       .then(() => alert("Liste copiée dans le presse-papiers !"));
   }
 
-  async function generateAIMenu() {
+  async function generateAIMenu(isAuto = false) {
     const status = document.getElementById("aiStatus");
     const btn = document.getElementById("aiGenerateBtn");
-    const craving = document.getElementById("aiCraving").value.trim();
+    const craving = isAuto ? "" : document.getElementById("aiCraving").value.trim();
     const month = new Date().toLocaleDateString("fr-FR", { month: "long" });
+    const currentWeekKey = getISOWeekKey();
 
     btn.disabled = true;
-    btn.textContent = "Création en cours...";
+    btn.textContent = isAuto ? "Mise à jour de la semaine..." : "Création en cours...";
     status.className = "ai-status";
-    status.textContent = "Le chef IA prépare 3 plats et 3 goûters de saison...";
+    status.textContent = isAuto
+      ? `Nouvelle semaine détectée (${currentWeekKey}) : génération automatique du menu...`
+      : "Le chef IA prépare 3 plats et 3 goûters de saison...";
 
     try {
       const res = await fetch(WORKER_URL, {
@@ -863,7 +908,13 @@
         selectedSnackIds = newSnacks.slice(0, getTargetSnackCount()).map(s => s.id);
       }
 
-      status.textContent = "3 plats et 3 goûters générés et ajoutés à la carte !";
+      // Mémorise la semaine et fige la sélection
+      localStorage.setItem("enoch_last_auto_week", currentWeekKey);
+      saveWeeklySelection();
+
+      status.textContent = isAuto
+        ? `Menu automatique de la semaine (${currentWeekKey}) généré et figé !`
+        : `3 plats et 3 goûters générés et figés pour la semaine (${currentWeekKey}) !`;
       renderAll();
     } catch (err) {
       status.className = "ai-status error";
