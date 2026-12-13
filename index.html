@@ -94,11 +94,7 @@
       background: #fff;
       color: var(--ink);
     }
-    .chip-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
     .chip {
       display: inline-flex;
       align-items: center;
@@ -253,9 +249,22 @@
       accent-color: var(--sage);
       transform: scale(1.15);
     }
+    .dish-content { flex: 1; min-width: 0; }
     .dish-title { font-weight: 600; font-size: 0.95rem; }
     .dish-sub { font-size: 0.84rem; color: var(--muted); font-style: italic; }
     .dish-meta { margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; }
+    .fav-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 6px;
+      font-size: 1.1rem;
+      line-height: 1;
+      opacity: 0.55;
+      flex-shrink: 0;
+    }
+    .fav-btn:hover { background: transparent; opacity: 1; transform: scale(1.15); }
+    .fav-btn.active { opacity: 1; }
+
     .tag {
       font-size: 0.72rem;
       padding: 2px 7px;
@@ -265,6 +274,7 @@
     }
     .tag.ia { background: #efe9dc; color: #7a6136; font-weight: 600; }
     .tag.fruit { background: var(--berry-light); color: var(--berry); font-weight: 500; }
+    .tag.fav { background: #fdecec; color: #b54545; font-weight: 600; }
 
     .fruit-badge {
       font-size: 0.78rem;
@@ -276,7 +286,7 @@
     .fruit-badge.ok { background: var(--sage-light); color: var(--sage); }
     .fruit-badge.warn { background: #fdf0e6; color: #a65b2a; }
 
-    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 14px; flex-wrap: wrap; }
     .tab-btn {
       border: none;
       background: transparent;
@@ -326,6 +336,10 @@
       margin: 0 0 6px;
       font-family: 'Cormorant Garamond', serif;
       font-size: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
     .recipe-card ol { margin: 8px 0; padding-left: 18px; font-size: 0.88rem; }
     .recipe-tip {
@@ -335,7 +349,29 @@
       padding: 6px 10px;
       border-radius: 4px;
       color: #5c4b30;
+      margin-top: 8px;
     }
+    .detailed-box {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+    .time-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .detail-btn {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      background: var(--sage-light);
+      color: var(--sage);
+      border-color: var(--sage);
+      font-weight: 600;
+    }
+    .detail-btn:hover { background: var(--sage); color: #fff; }
 
     /* CARTE DE RESTAURANT IMPRIMABLE */
     .menu-preview-wrapper { position: sticky; top: 84px; }
@@ -531,12 +567,12 @@
       </h2>
 
       <div class="ai-box">
-        <div style="font-weight:600; font-size:0.9rem;">✨ Inspiration IA hebdomadaire (Plats + Goûters)</div>
+        <div style="font-weight:600; font-size:0.9rem;">✨ Inspiration IA hebdomadaire (anti-répétition activé)</div>
         <div class="ai-row">
           <input type="text" id="aiCraving" placeholder="Ingrédient ou envie (optionnel : ex. poireau, poire...)" />
           <button class="ai-btn" id="aiGenerateBtn" onclick="generateAIMenu(false)">Générer 3 plats & 3 goûters</button>
         </div>
-        <div class="ai-status" id="aiStatus">Se renouvelle automatiquement chaque semaine.</div>
+        <div class="ai-status" id="aiStatus">Se renouvelle automatiquement chaque semaine sans répéter vos plats récents.</div>
       </div>
 
       <div class="subtext">Trios logistiques (ingrédients mutualisés) :</div>
@@ -578,11 +614,12 @@
       </div>
     </section>
 
-    <!-- COURSES & RECETTES -->
+    <!-- COURSES, RECETTES & FAVORIS -->
     <section class="panel">
       <div class="tabs">
         <button class="tab-btn active" id="tabShopBtn" onclick="switchTab('shop')">🛒 Liste de courses</button>
         <button class="tab-btn" id="tabRecipesBtn" onclick="switchTab('recipes')">👨‍🍳 Fiches Recettes</button>
+        <button class="tab-btn" id="tabFavsBtn" onclick="switchTab('favs')">❤️ Mes Favoris (<span id="favCountBadge">0</span>)</button>
       </div>
 
       <div id="tabShop">
@@ -595,6 +632,11 @@
 
       <div id="tabRecipes" style="display:none;">
         <div id="recipesContainer"></div>
+      </div>
+
+      <div id="tabFavs" style="display:none;">
+        <div class="subtext">Synchronisés sur votre compte. Cochez un favori pour l'ajouter directement au menu de la semaine.</div>
+        <div id="favsContainer"></div>
       </div>
     </section>
   </div>
@@ -638,9 +680,6 @@
 </main>
 
 <script>
-  // =========================================================================
-  // CONFIGURATION SUPABASE & CLOUDFLARE WORKER
-  // =========================================================================
   const SUPABASE_URL = "https://szfqvvxqfxopfyayqegt.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_ye4JgkIXhgUG5KBP9Jo9Eg_fJ8XEQqW";
   const WORKER_URL = "https://enoch-menu-ia.lescot-jacquesomer.workers.dev";
@@ -659,17 +698,17 @@
     onboarding_completed: false
   };
 
+  let userFavorites = [];
+  let detailedCache = JSON.parse(localStorage.getItem("enoch_detailed_cache") || "{}");
+
   let sb = null;
   try {
-    if (!window.supabase) throw new Error("Librairie Supabase bloquée ou non chargée (vérifiez votre bloqueur de contenu).");
+    if (!window.supabase) throw new Error("Librairie Supabase bloquée ou non chargée.");
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   } catch (e) {
     window.addEventListener("DOMContentLoaded", () => {
       const msg = document.getElementById("authMsg");
-      if (msg) {
-        msg.className = "auth-msg error";
-        msg.textContent = e.message;
-      }
+      if (msg) { msg.className = "auth-msg error"; msg.textContent = e.message; }
     });
   }
 
@@ -693,7 +732,7 @@
 
     if (!sb) {
       msg.className = "auth-msg error";
-      msg.textContent = "Supabase non initialisé. Rechargez la page ou désactivez votre bloqueur de contenu.";
+      msg.textContent = "Supabase non initialisé.";
       return;
     }
 
@@ -702,12 +741,10 @@
     msg.textContent = "Connexion en cours...";
 
     try {
-      let res;
-      if (authMode === "login") {
-        res = await sb.auth.signInWithPassword({ email, password });
-      } else {
-        res = await sb.auth.signUp({ email, password });
-      }
+      const res = authMode === "login"
+        ? await sb.auth.signInWithPassword({ email, password })
+        : await sb.auth.signUp({ email, password });
+
       if (res.error) throw res.error;
 
       if (authMode === "signup" && !res.data.session) {
@@ -715,7 +752,6 @@
         msg.textContent = "Compte créé ! Vérifiez votre boîte mail pour confirmer votre adresse.";
         return;
       }
-
       await onUserAuthenticated(res.data.user);
     } catch (err) {
       msg.className = "auth-msg error";
@@ -729,6 +765,7 @@
     if (!confirm("Se déconnecter de votre compte ?")) return;
     if (sb) await sb.auth.signOut();
     currentUser = null;
+    userFavorites = [];
     document.getElementById("authOverlay").classList.remove("hidden");
   }
 
@@ -736,20 +773,14 @@
     currentUser = user;
     document.getElementById("authOverlay").classList.add("hidden");
 
-    const { data } = await sb
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .maybeSingle();
+    const { data } = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+    await loadFavoritesFromSupabase();
 
     if (data) {
       userProfile = { ...userProfile, ...data };
       applyProfileToUI();
-      if (!data.onboarding_completed) {
-        openOnboarding(false);
-      } else {
-        startAppAfterProfile();
-      }
+      if (!data.onboarding_completed) openOnboarding(false);
+      else startAppAfterProfile();
     } else {
       openOnboarding(false);
     }
@@ -769,13 +800,9 @@
     document.getElementById("profMeals").value = String(userProfile.meals_per_week || 3);
 
     const allergies = userProfile.allergies || [];
-    document.querySelectorAll("#allergiesChips input").forEach(cb => {
-      cb.checked = allergies.includes(cb.value);
-    });
+    document.querySelectorAll("#allergiesChips input").forEach(cb => { cb.checked = allergies.includes(cb.value); });
     const equipment = userProfile.equipment || [];
-    document.querySelectorAll("#equipmentChips input").forEach(cb => {
-      cb.checked = equipment.includes(cb.value);
-    });
+    document.querySelectorAll("#equipmentChips input").forEach(cb => { cb.checked = equipment.includes(cb.value); });
 
     document.getElementById("profileMsg").textContent = "";
     document.getElementById("onboardingOverlay").classList.remove("hidden");
@@ -810,7 +837,6 @@
     try {
       const { error } = await sb.from("profiles").upsert(updated);
       if (error) throw error;
-
       userProfile = updated;
       applyProfileToUI();
       closeOnboarding();
@@ -848,6 +874,76 @@
     document.getElementById("cardFooter").textContent = `Fait Maison • Produits Locaux (${userProfile.location || "France"})`;
     const n = userProfile.meals_per_week || 3;
     document.getElementById("aiGenerateBtn").textContent = `Générer ${n} plats & ${n} goûters`;
+  }
+
+  // =========================================================================
+  // FAVORIS SUPABASE (2A)
+  // =========================================================================
+  async function loadFavoritesFromSupabase() {
+    if (!sb || !currentUser) return;
+    const { data } = await sb
+      .from("favorites")
+      .select("*")
+      .eq("user_id", currentUser.id)
+      .order("created_at", { ascending: false });
+
+    if (Array.isArray(data)) {
+      userFavorites = data.map(row => ({
+        ...row.payload,
+        id: `fav-${row.id}`,
+        dbId: row.id,
+        itemType: row.item_type,
+        title: row.title
+      }));
+      // Restaure le cache détaillé éventuellement stocké dans les favoris
+      userFavorites.forEach(f => {
+        if (f.detailed && !detailedCache[f.title]) {
+          detailedCache[f.title] = f.detailed;
+        }
+      });
+    }
+  }
+
+  function findFavorite(title, itemType) {
+    return userFavorites.find(f => f.title === title && f.itemType === itemType);
+  }
+
+  async function toggleFavoriteById(id, itemType) {
+    if (!sb || !currentUser) return;
+    const item = findItemById(id, itemType);
+    if (!item) return;
+
+    const existing = findFavorite(item.title, itemType);
+    if (existing) {
+      await sb.from("favorites").delete().eq("id", existing.dbId);
+      userFavorites = userFavorites.filter(f => f.dbId !== existing.dbId);
+      selectedIds = selectedIds.filter(x => x !== existing.id);
+      selectedSnackIds = selectedSnackIds.filter(x => x !== existing.id);
+    } else {
+      const payload = { ...item };
+      if (detailedCache[item.title]) payload.detailed = detailedCache[item.title];
+      const { data, error } = await sb
+        .from("favorites")
+        .insert({
+          user_id: currentUser.id,
+          item_type: itemType,
+          title: item.title,
+          payload: payload
+        })
+        .select()
+        .single();
+
+      if (!error && data) {
+        userFavorites.unshift({
+          ...data.payload,
+          id: `fav-${data.id}`,
+          dbId: data.id,
+          itemType: data.item_type,
+          title: data.title
+        });
+      }
+    }
+    renderAll();
   }
 
   // =========================================================================
@@ -947,12 +1043,28 @@
   let aiGeneratedSnacks = JSON.parse(localStorage.getItem("enoch_ai_snacks") || "[]");
   let appInitialized = false;
 
-  function getMaxDishes() {
-    return userProfile.meals_per_week || 3;
+  function getMaxDishes() { return userProfile.meals_per_week || 3; }
+  function getTargetSnackCount() { return Math.max(1, selectedIds.length); }
+
+  function getAllDishesPool() {
+    return [
+      ...SEASONAL_DATA[currentSeason].dishes,
+      ...aiGeneratedDishes,
+      ...userFavorites.filter(f => f.itemType === "dish")
+    ];
   }
 
-  function getTargetSnackCount() {
-    return Math.max(1, selectedIds.length);
+  function getAllSnacksPool() {
+    return [
+      ...SEASONAL_DATA[currentSeason].snacks,
+      ...aiGeneratedSnacks,
+      ...userFavorites.filter(f => f.itemType === "snack")
+    ];
+  }
+
+  function findItemById(id, itemType) {
+    const pool = itemType === "snack" ? getAllSnacksPool() : getAllDishesPool();
+    return pool.find(x => x.id === id);
   }
 
   function saveWeeklySelection() {
@@ -1027,16 +1139,13 @@
 
   function syncSnacksToDishes() {
     const target = getTargetSnackCount();
-    if (selectedSnackIds.length > target) {
-      selectedSnackIds = selectedSnackIds.slice(0, target);
-    }
+    if (selectedSnackIds.length > target) selectedSnackIds = selectedSnackIds.slice(0, target);
   }
 
   function toggleDish(id) {
     const max = getMaxDishes();
-    if (selectedIds.includes(id)) {
-      selectedIds = selectedIds.filter(x => x !== id);
-    } else {
+    if (selectedIds.includes(id)) selectedIds = selectedIds.filter(x => x !== id);
+    else {
       if (selectedIds.length >= max) selectedIds.shift();
       selectedIds.push(id);
     }
@@ -1047,9 +1156,8 @@
 
   function toggleSnack(id) {
     const maxSnacks = getTargetSnackCount();
-    if (selectedSnackIds.includes(id)) {
-      selectedSnackIds = selectedSnackIds.filter(x => x !== id);
-    } else {
+    if (selectedSnackIds.includes(id)) selectedSnackIds = selectedSnackIds.filter(x => x !== id);
+    else {
       if (selectedSnackIds.length >= maxSnacks) selectedSnackIds.shift();
       selectedSnackIds.push(id);
     }
@@ -1062,46 +1170,49 @@
     renderAIDishList();
     renderSnackList();
     renderAISnackList();
+    renderFavoritesTab();
     renderMenuCard();
     renderShoppingList();
     renderRecipes();
   }
 
+  function buildItemRow(item, itemType, isSelected, extraTag = "") {
+    const isFav = !!findFavorite(item.title, itemType);
+    const toggleFn = itemType === "snack" ? `toggleSnack('${item.id}')` : `toggleDish('${item.id}')`;
+    const selClass = isSelected ? (itemType === "snack" ? "snack-selected" : "selected") : "";
+    return `
+      <div class="dish-item ${selClass}" onclick="${toggleFn}">
+        <input type="checkbox" ${isSelected ? 'checked' : ''} onclick="event.stopPropagation(); ${toggleFn}" />
+        <div class="dish-content">
+          <div class="dish-title">${item.title} ${extraTag}</div>
+          <div class="dish-sub">${item.subtitle}</div>
+          <div class="dish-meta">
+            <span class="tag">🔥 ${item.cooking}</span>
+            ${itemType === "snack" ? (item.isFruit ? '<span class="tag fruit">🍎 Fruits</span>' : '<span class="tag">🥛 Laitage / Œuf</span>') : ''}
+          </div>
+        </div>
+        <button class="fav-btn ${isFav ? 'active' : ''}" title="${isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'}" onclick="event.stopPropagation(); toggleFavoriteById('${item.id}', '${itemType}')">
+          ${isFav ? '❤️' : '🤍'}
+        </button>
+      </div>
+    `;
+  }
+
   function renderDishList() {
     const data = SEASONAL_DATA[currentSeason];
     document.getElementById("selectedCount").textContent = `${selectedIds.length} / ${getMaxDishes()} plats`;
-    document.getElementById("dishList").innerHTML = data.dishes.map(d => {
-      const checked = selectedIds.includes(d.id);
-      return `
-        <div class="dish-item ${checked ? 'selected' : ''}" onclick="toggleDish('${d.id}')">
-          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleDish('${d.id}')" />
-          <div>
-            <div class="dish-title">${d.title}</div>
-            <div class="dish-sub">${d.subtitle}</div>
-            <div class="dish-meta"><span class="tag">🔥 ${d.cooking}</span></div>
-          </div>
-        </div>
-      `;
-    }).join("");
+    document.getElementById("dishList").innerHTML = data.dishes.map(d =>
+      buildItemRow(d, "dish", selectedIds.includes(d.id))
+    ).join("");
   }
 
   function renderAIDishList() {
     const section = document.getElementById("aiSection");
     if (!aiGeneratedDishes.length) { section.style.display = "none"; return; }
     section.style.display = "block";
-    document.getElementById("aiDishList").innerHTML = aiGeneratedDishes.map(d => {
-      const checked = selectedIds.includes(d.id);
-      return `
-        <div class="dish-item ${checked ? 'selected' : ''}" onclick="toggleDish('${d.id}')">
-          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleDish('${d.id}')" />
-          <div>
-            <div class="dish-title">${d.title} <span class="tag ia">✨ IA</span></div>
-            <div class="dish-sub">${d.subtitle}</div>
-            <div class="dish-meta"><span class="tag">🔥 ${d.cooking}</span></div>
-          </div>
-        </div>
-      `;
-    }).join("");
+    document.getElementById("aiDishList").innerHTML = aiGeneratedDishes.map(d =>
+      buildItemRow(d, "dish", selectedIds.includes(d.id), '<span class="tag ia">✨ IA</span>')
+    ).join("");
   }
 
   function renderSnackList() {
@@ -1121,44 +1232,42 @@
       badge.textContent = `🍎 ${fruitCount}/${selSnacks.length} fruits (visez 2/3)`;
     }
 
-    document.getElementById("snackList").innerHTML = data.snacks.map(s => {
-      const checked = selectedSnackIds.includes(s.id);
-      return `
-        <div class="dish-item ${checked ? 'snack-selected' : ''}" onclick="toggleSnack('${s.id}')">
-          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleSnack('${s.id}')" />
-          <div>
-            <div class="dish-title">${s.title}</div>
-            <div class="dish-sub">${s.subtitle}</div>
-            <div class="dish-meta">
-              <span class="tag">🔥 ${s.cooking}</span>
-              ${s.isFruit ? '<span class="tag fruit">🍎 Fruits</span>' : '<span class="tag">🥛 Laitage / Œuf</span>'}
-            </div>
-          </div>
-        </div>
-      `;
-    }).join("");
+    document.getElementById("snackList").innerHTML = data.snacks.map(s =>
+      buildItemRow(s, "snack", selectedSnackIds.includes(s.id))
+    ).join("");
   }
 
   function renderAISnackList() {
     const section = document.getElementById("aiSnackSection");
     if (!aiGeneratedSnacks.length) { section.style.display = "none"; return; }
     section.style.display = "block";
-    document.getElementById("aiSnackList").innerHTML = aiGeneratedSnacks.map(s => {
-      const checked = selectedSnackIds.includes(s.id);
-      return `
-        <div class="dish-item ${checked ? 'snack-selected' : ''}" onclick="toggleSnack('${s.id}')">
-          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleSnack('${s.id}')" />
-          <div>
-            <div class="dish-title">${s.title} <span class="tag ia">✨ IA</span></div>
-            <div class="dish-sub">${s.subtitle}</div>
-            <div class="dish-meta">
-              <span class="tag">🔥 ${s.cooking}</span>
-              ${s.isFruit ? '<span class="tag fruit">🍎 Fruits</span>' : '<span class="tag">🥛 Laitage / Œuf</span>'}
-            </div>
-          </div>
-        </div>
-      `;
-    }).join("");
+    document.getElementById("aiSnackList").innerHTML = aiGeneratedSnacks.map(s =>
+      buildItemRow(s, "snack", selectedSnackIds.includes(s.id), '<span class="tag ia">✨ IA</span>')
+    ).join("");
+  }
+
+  function renderFavoritesTab() {
+    document.getElementById("favCountBadge").textContent = userFavorites.length;
+    const container = document.getElementById("favsContainer");
+    if (!userFavorites.length) {
+      container.innerHTML = `<p class="subtext">Cliquez sur 🤍 à côté d'un plat ou d'un goûter pour le sauvegarder ici.</p>`;
+      return;
+    }
+
+    const favDishes = userFavorites.filter(f => f.itemType === "dish");
+    const favSnacks = userFavorites.filter(f => f.itemType === "snack");
+    let html = "";
+    if (favDishes.length) {
+      html += `<div class="aisle-title" style="margin-top:0;">Plats favoris</div><div class="dish-list">`;
+      html += favDishes.map(d => buildItemRow(d, "dish", selectedIds.includes(d.id), '<span class="tag fav">❤️ Favori</span>')).join("");
+      html += `</div>`;
+    }
+    if (favSnacks.length) {
+      html += `<div class="aisle-title">Goûters favoris</div><div class="dish-list">`;
+      html += favSnacks.map(s => buildItemRow(s, "snack", selectedSnackIds.includes(s.id), '<span class="tag fav">❤️ Favori</span>')).join("");
+      html += `</div>`;
+    }
+    container.innerHTML = html;
   }
 
   function clearAIHistory() {
@@ -1174,13 +1283,13 @@
   }
 
   function getSelectedDishes() {
-    const all = [...SEASONAL_DATA[currentSeason].dishes, ...aiGeneratedDishes];
-    return selectedIds.map(id => all.find(d => d.id === id)).filter(Boolean);
+    const pool = getAllDishesPool();
+    return selectedIds.map(id => pool.find(d => d.id === id)).filter(Boolean);
   }
 
   function getSelectedSnacks() {
-    const all = [...SEASONAL_DATA[currentSeason].snacks, ...aiGeneratedSnacks];
-    return selectedSnackIds.map(id => all.find(s => s.id === id)).filter(Boolean);
+    const pool = getAllSnacksPool();
+    return selectedSnackIds.map(id => pool.find(s => s.id === id)).filter(Boolean);
   }
 
   function renderMenuCard() {
@@ -1237,42 +1346,108 @@
     document.getElementById("shoppingListContainer").innerHTML = html || "<p class='subtext'>Aucun plat sélectionné.</p>";
   }
 
+  // =========================================================================
+  // FICHES RECETTES & DÉTAILLAGE À LA DEMANDE (3A)
+  // =========================================================================
+  function buildRecipeCardHTML(item, itemType) {
+    const det = detailedCache[item.title];
+    const isSnack = itemType === "snack";
+
+    let bodyHTML = "";
+    if (det) {
+      bodyHTML = `
+        <div class="detailed-box">
+          <div class="time-badges">
+            <span class="tag ia">⏱️ Prépa : ${det.prepTime || "10 min"}</span>
+            <span class="tag ia">🔥 Cuisson : ${det.cookTime || "20 min"}</span>
+          </div>
+          <ol>${(det.detailedSteps || item.steps).map(s => `<li>${s}</li>`).join("")}</ol>
+          ${det.seasoningTip ? `<div class="recipe-tip"><strong>🌿 Assaisonnement :</strong> ${det.seasoningTip}</div>` : ''}
+          ${det.cuttingGuide ? `<div class="recipe-tip"><strong>🔪 Découpe & Texture :</strong> ${det.cuttingGuide}</div>` : ''}
+          ${det.storageTip ? `<div class="recipe-tip"><strong>❄️ Conservation :</strong> ${det.storageTip}</div>` : ''}
+        </div>
+      `;
+    } else {
+      bodyHTML = `
+        <ol>${(item.steps || []).map(s => `<li>${s}</li>`).join("")}</ol>
+        <div class="recipe-tip"><strong>Astuce :</strong> ${item.tip}</div>
+        <button class="detail-btn" id="btn-det-${item.id}" onclick="detailRecipeById('${item.id}', '${itemType}')">
+          👨‍🍳 Détailler la recette pas à pas
+        </button>
+      `;
+    }
+
+    return `
+      <div class="recipe-card ${isSnack ? 'snack-card' : ''}">
+        <h3>${item.title}</h3>
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">Cuisson : ${item.cooking}</div>
+        ${bodyHTML}
+      </div>
+    `;
+  }
+
   function renderRecipes() {
     const dishes = getSelectedDishes();
     const snacks = getSelectedSnacks();
-
     let html = "";
     if (dishes.length) {
       html += `<div class="aisle-title" style="margin-top:0;">Plats du Midi</div>`;
-      html += dishes.map(d => `
-        <div class="recipe-card">
-          <h3>${d.title}</h3>
-          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">Cuisson : ${d.cooking}</div>
-          <ol>${d.steps.map(s => `<li>${s}</li>`).join("")}</ol>
-          <div class="recipe-tip"><strong>Astuce texture :</strong> ${d.tip}</div>
-        </div>
-      `).join("");
+      html += dishes.map(d => buildRecipeCardHTML(d, "dish")).join("");
     }
     if (snacks.length) {
       html += `<div class="aisle-title">Goûters (Sans sucre ajouté)</div>`;
-      html += snacks.map(s => `
-        <div class="recipe-card snack-card">
-          <h3>${s.title}</h3>
-          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">Préparation : ${s.cooking}</div>
-          <ol>${s.steps.map(st => `<li>${st}</li>`).join("")}</ol>
-          <div class="recipe-tip"><strong>Astuce goûter :</strong> ${s.tip}</div>
-        </div>
-      `).join("");
+      html += snacks.map(s => buildRecipeCardHTML(s, "snack")).join("");
     }
-
     document.getElementById("recipesContainer").innerHTML = html || "<p class='subtext'>Sélectionnez des plats et goûters pour voir les recettes.</p>";
+  }
+
+  async function detailRecipeById(id, itemType) {
+    const item = findItemById(id, itemType);
+    const btn = document.getElementById(`btn-det-${id}`);
+    if (!item || !btn) return;
+
+    btn.disabled = true;
+    btn.textContent = "⏳ Le chef rédige la fiche détaillée...";
+
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "detail_recipe",
+          item: item,
+          ageMonths: getChildAgeMonths(),
+          profile: userProfile
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.detailed) throw new Error(data.error || "Impossible de détailler la recette.");
+
+      detailedCache[item.title] = data.detailed;
+      localStorage.setItem("enoch_detailed_cache", JSON.stringify(detailedCache));
+
+      // Si la recette est en favoris, on sauvegarde aussi les détails dans Supabase
+      const fav = findFavorite(item.title, itemType);
+      if (fav && sb && currentUser) {
+        const updatedPayload = { ...fav, detailed: data.detailed };
+        await sb.from("favorites").update({ payload: updatedPayload }).eq("id", fav.dbId);
+      }
+
+      renderRecipes();
+    } catch (err) {
+      alert(`Erreur : ${err.message}`);
+      btn.disabled = false;
+      btn.textContent = "👨‍🍳 Détailler la recette pas à pas";
+    }
   }
 
   function switchTab(tab) {
     document.getElementById("tabShop").style.display = tab === "shop" ? "block" : "none";
     document.getElementById("tabRecipes").style.display = tab === "recipes" ? "block" : "none";
+    document.getElementById("tabFavs").style.display = tab === "favs" ? "block" : "none";
     document.getElementById("tabShopBtn").classList.toggle("active", tab === "shop");
     document.getElementById("tabRecipesBtn").classList.toggle("active", tab === "recipes");
+    document.getElementById("tabFavsBtn").classList.toggle("active", tab === "favs");
   }
 
   function copyShoppingList() {
@@ -1293,23 +1468,31 @@
     const currentWeekKey = getISOWeekKey();
     const count = getMaxDishes();
 
+    // Mémoire anti-répétition (2A) : titres des 12 derniers plats/goûters IA
+    const recentTitles = [
+      ...aiGeneratedDishes.slice(0, 12).map(d => d.title),
+      ...aiGeneratedSnacks.slice(0, 12).map(s => s.title)
+    ];
+
     btn.disabled = true;
     btn.textContent = isAuto ? "Mise à jour de la semaine..." : "Création en cours...";
     status.className = "ai-status";
     status.textContent = isAuto
       ? `Nouvelle semaine (${currentWeekKey}) : génération automatique du menu...`
-      : `Le chef IA prépare ${count} plats et ${count} goûters de saison...`;
+      : `Le chef IA prépare ${count} plats et ${count} goûters inédits...`;
 
     try {
       const res = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          action: "generate_menu",
           season: SEASONAL_DATA[currentSeason].label,
           month: month,
           ageMonths: getChildAgeMonths(),
           craving: craving,
-          profile: userProfile
+          profile: userProfile,
+          recentTitles: recentTitles
         })
       });
 
@@ -1345,7 +1528,6 @@
     }
   }
 
-  // Démarrage : vérification de la session Supabase existante
   (async function boot() {
     if (!sb) return;
     const { data: { session } } = await sb.auth.getSession();
@@ -1356,5 +1538,3 @@
 </script>
 </body>
 </html>
-
-
