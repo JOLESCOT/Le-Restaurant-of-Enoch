@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Le Restaurant d'Enoch — Menu & Goûters de Saison</title>
+  <title>Le Restaurant de Bébé — Menu & Goûters de Saison</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #f6f4ef;
@@ -31,6 +32,101 @@
       line-height: 1.5;
     }
 
+    /* OVERLAYS (AUTH & ONBOARDING) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(47, 44, 40, 0.55);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+      overflow-y: auto;
+    }
+    .overlay.hidden { display: none; }
+    .modal-card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 28px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 2rem;
+      margin: 0 0 6px;
+      text-align: center;
+      font-weight: 600;
+    }
+    .modal-sub {
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0 0 22px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: #fff;
+      font-size: 0.82rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chip input { margin: 0; accent-color: var(--sage); }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .auth-msg {
+      font-size: 0.84rem;
+      margin-top: 10px;
+      text-align: center;
+      min-height: 20px;
+    }
+    .auth-msg.error { color: #b43c3c; }
+    .auth-msg.ok { color: var(--sage); }
+
     header.app-header {
       background: var(--paper);
       border-bottom: 1px solid var(--border);
@@ -44,7 +140,7 @@
       top: 0;
       z-index: 20;
     }
-    .brand { display: flex; align-items: baseline; gap: 12px; }
+    .brand { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .brand h1 {
       margin: 0;
       font-family: 'Cormorant Garamond', Georgia, serif;
@@ -280,7 +376,7 @@
 
     @media print {
       body { background: #fff; }
-      header.app-header, .controls-col, .no-print { display: none !important; }
+      header.app-header, .controls-col, .no-print, .overlay { display: none !important; }
       .layout { display: block; margin: 0; padding: 0; }
       .menu-preview-wrapper { position: static; }
       .menu-card {
@@ -296,10 +392,120 @@
 </head>
 <body>
 
+<!-- MODAL CONNEXION / INSCRIPTION -->
+<div class="overlay" id="authOverlay">
+  <div class="modal-card">
+    <h2 class="modal-title">La Table de Saison</h2>
+    <p class="modal-sub">Connectez-vous pour synchroniser le profil, les menus et les recettes préférées de votre enfant sur tous vos appareils.</p>
+
+    <div class="auth-tabs">
+      <button id="authTabLogin" class="primary" onclick="setAuthMode('login')">Se connecter</button>
+      <button id="authTabSignup" onclick="setAuthMode('signup')">Créer un compte</button>
+    </div>
+
+    <form id="authForm" onsubmit="handleAuthSubmit(event)">
+      <div class="form-group">
+        <label>Adresse e-mail</label>
+        <input type="email" id="authEmail" required placeholder="prenom@exemple.fr" />
+      </div>
+      <div class="form-group">
+        <label>Mot de passe (6 caractères min.)</label>
+        <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" />
+      </div>
+      <button type="submit" class="primary" id="authSubmitBtn" style="width:100%; padding:11px;">Se connecter</button>
+      <div class="auth-msg" id="authMsg"></div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL ONBOARDING / PROFIL -->
+<div class="overlay hidden" id="onboardingOverlay">
+  <div class="modal-card">
+    <h2 class="modal-title" id="onboardingTitle">Personnalisez votre Table</h2>
+    <p class="modal-sub">Ces informations permettent d'adapter chaque menu, texture et liste de courses à votre foyer.</p>
+
+    <form id="profileForm" onsubmit="saveProfile(event)">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Prénom de l'enfant</label>
+          <input type="text" id="profName" required placeholder="ex. Enoch" />
+        </div>
+        <div class="form-group">
+          <label>Date de naissance</label>
+          <input type="date" id="profDob" required />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Ville / Région</label>
+          <input type="text" id="profLocation" required placeholder="ex. Hauts-de-France (Mérignies)" />
+        </div>
+        <div class="form-group">
+          <label>Magasin de prédilection</label>
+          <input type="text" id="profStore" required placeholder="ex. Otera Seclin" />
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Niveau de textures</label>
+          <select id="profTexture">
+            <option value="Purées lisses">Purées lisses</option>
+            <option value="Écrasé / Petits morceaux">Écrasé / Petits morceaux</option>
+            <option value="Morceaux fondants" selected>Morceaux fondants</option>
+            <option value="DME / Autonome">DME / Autonome</option>
+            <option value="Comme les grands">Comme les grands</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Plats & goûters / semaine</label>
+          <select id="profMeals">
+            <option value="3">3 plats & 3 goûters</option>
+            <option value="4">4 plats & 4 goûters</option>
+            <option value="5">5 plats & 5 goûters</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Allergies ou évictions (optionnel)</label>
+        <div class="chip-group" id="allergiesChips">
+          <label class="chip"><input type="checkbox" value="PLV (Lait de vache)" /> PLV</label>
+          <label class="chip"><input type="checkbox" value="Œuf" /> Œuf</label>
+          <label class="chip"><input type="checkbox" value="Gluten" /> Gluten</label>
+          <label class="chip"><input type="checkbox" value="Fruits à coque" /> Fruits à coque</label>
+          <label class="chip"><input type="checkbox" value="Poisson" /> Poisson</label>
+          <label class="chip"><input type="checkbox" value="Sans porc" /> Sans porc</label>
+          <label class="chip"><input type="checkbox" value="Végétarien" /> Végétarien</label>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Équipements de cuisine</label>
+        <div class="chip-group" id="equipmentChips">
+          <label class="chip"><input type="checkbox" value="Cuiseur vapeur" checked /> Cuiseur vapeur</label>
+          <label class="chip"><input type="checkbox" value="Four" checked /> Four</label>
+          <label class="chip"><input type="checkbox" value="Casserole" checked /> Casserole</label>
+          <label class="chip"><input type="checkbox" value="Poêle douce" checked /> Poêle douce</label>
+          <label class="chip"><input type="checkbox" value="Robot bébé" /> Robot bébé</label>
+          <label class="chip"><input type="checkbox" value="Airfryer" /> Airfryer</label>
+        </div>
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:18px;">
+        <button type="button" id="cancelProfileBtn" onclick="closeOnboarding()" style="flex:1; display:none;">Annuler</button>
+        <button type="submit" class="primary" id="saveProfileBtn" style="flex:2; padding:11px;">Enregistrer mon profil</button>
+      </div>
+      <div class="auth-msg" id="profileMsg"></div>
+    </form>
+  </div>
+</div>
+
 <header class="app-header">
   <div class="brand">
-    <h1>Le Restaurant d'Enoch</h1>
-    <span class="badge-age" id="enochAgeBadge">13 mois</span>
+    <h1 id="appBrandTitle">Le Restaurant d'Enoch</h1>
+    <span class="badge-age" id="enochAgeBadge">13 mois • Morceaux</span>
   </div>
   <div class="header-actions">
     <select id="seasonSelect" title="Saison">
@@ -309,7 +515,9 @@
       <option value="automne">🍂 Automne (Sep – Nov)</option>
     </select>
     <input type="text" id="weekInput" placeholder="Semaine du..." style="width: 175px;" />
-    <button class="primary" onclick="window.print()">🖨️ Imprimer la carte</button>
+    <button onclick="openOnboarding(true)" title="Modifier le profil">⚙️ Profil</button>
+    <button onclick="handleLogout()" title="Se déconnecter">🚪</button>
+    <button class="primary" onclick="window.print()">🖨️ Imprimer</button>
   </div>
 </header>
 
@@ -328,7 +536,7 @@
           <input type="text" id="aiCraving" placeholder="Ingrédient ou envie (optionnel : ex. poireau, poire...)" />
           <button class="ai-btn" id="aiGenerateBtn" onclick="generateAIMenu(false)">Générer 3 plats & 3 goûters</button>
         </div>
-        <div class="ai-status" id="aiStatus">Se renouvelle automatiquement chaque semaine (figé jusqu'à la semaine suivante).</div>
+        <div class="ai-status" id="aiStatus">Se renouvelle automatiquement chaque semaine.</div>
       </div>
 
       <div class="subtext">Trios logistiques (ingrédients mutualisés) :</div>
@@ -373,8 +581,8 @@
     <!-- COURSES & RECETTES -->
     <section class="panel">
       <div class="tabs">
-        <button class="tab-btn active" id="tabShopBtn" onclick="switchTab('shop')">🛒 Liste Otera Seclin</button>
-        <button class="tab-btn" id="tabRecipesBtn" onclick="switchTab('recipes')">👨‍🍳 Fiches Recettes (Plats & Goûters)</button>
+        <button class="tab-btn active" id="tabShopBtn" onclick="switchTab('shop')">🛒 Liste de courses</button>
+        <button class="tab-btn" id="tabRecipesBtn" onclick="switchTab('recipes')">👨‍🍳 Fiches Recettes</button>
       </div>
 
       <div id="tabShop">
@@ -403,529 +611,4 @@
         <ellipse cx="110" cy="46" rx="8" ry="3.5" transform="rotate(-15 110 46)" fill="#7d8f76" opacity="0.65"/>
         <circle cx="90" cy="30" r="7" fill="#e8c87d"/>
         <circle cx="90" cy="18" r="6" fill="#fffdf8" stroke="#e4ded3"/>
-        <circle cx="90" cy="42" r="6" fill="#fffdf8" stroke="#e4ded3"/>
-        <circle cx="78" cy="30" r="6" fill="#fffdf8" stroke="#e4ded3"/>
-        <circle cx="102" cy="30" r="6" fill="#fffdf8" stroke="#e4ded3"/>
-        <circle cx="90" cy="30" r="4.5" fill="#d9ad5b"/>
-      </svg>
-
-      <div class="menu-overline">La Table de Saison</div>
-      <div class="menu-main-title">Le Restaurant d'Enoch</div>
-      <div class="menu-week" id="cardWeekLabel">Menu de la semaine</div>
-
-      <div class="menu-section-title">Plats</div>
-      <div id="cardDishes"></div>
-
-      <div class="menu-divider"></div>
-      <div class="menu-section-title">Fromage</div>
-      <div class="menu-entry" id="cardCheese"></div>
-
-      <div class="menu-divider"></div>
-      <div class="menu-section-title">Goûters</div>
-      <div id="cardSnacks"></div>
-
-      <div class="menu-footer">Fait Maison • Produits Locaux des Hauts-de-France</div>
-    </div>
-  </aside>
-</main>
-
-<script>
-  const WORKER_URL = "https://enoch-menu-ia.lescot-jacquesomer.workers.dev";
-  const ENOCH_DOB = new Date(2025, 9, 22);
-
-  // Calcule la clé de semaine ISO (ex: "2026-W49")
-  function getISOWeekKey(date = new Date()) {
-    const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-    const dayNum = d.getUTCDay() || 7;
-    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-    const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-    const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
-    return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
-  }
-
-  function getEnochAgeMonths() {
-    const now = new Date();
-    let months = (now.getFullYear() - ENOCH_DOB.getFullYear()) * 12 + (now.getMonth() - ENOCH_DOB.getMonth());
-    if (now.getDate() < ENOCH_DOB.getDate()) months--;
-    return Math.max(12, months);
-  }
-
-  function detectSeason() {
-    const m = new Date().getMonth();
-    if (m === 11 || m <= 1) return "hiver";
-    if (m >= 2 && m <= 4) return "printemps";
-    if (m >= 5 && m <= 7) return "ete";
-    return "automne";
-  }
-
-  const SEASONAL_DATA = {
-    hiver: {
-      label: "Hiver",
-      cheeses: ["Comté affiné en fines lamelles", "Mimolette jeune des Flandres", "Fromage frais fermier & ciboulette"],
-      trios: [
-        { name: "Trio Terroir du Nord", ids: ["h1", "h2", "h3"] },
-        { name: "Trio Douceurs d'Hiver", ids: ["h4", "h5", "h6"] }
-      ],
-      dishes: [
-        { id: "h1", title: "Cabillaud & Fondue de Poireaux", subtitle: "Dos de cabillaud vapeur, fondue de poireaux et riz rond crémeux", cooking: "Vapeur & Casserole", ingredients: [{ name: "Dos de cabillaud", qty: "120 g", aisle: "Boucherie & Poissonnerie" }, { name: "Poireaux", qty: "2 blancs", aisle: "Primeur" }, { name: "Riz rond", qty: "80 g", aisle: "Crèmerie & Épicerie" }, { name: "Crème fraîche entière", qty: "2 c.à.s", aisle: "Crèmerie & Épicerie" }], steps: ["Émincer les poireaux et cuire 18 min vapeur.", "Ajouter le cabillaud 8 min.", "Cuire le riz, mélanger avec crème et poireaux."], tip: "Effeuiller le cabillaud en gros flocons sans arêtes." },
-        { id: "h2", title: "Émincé de Volaille & Panais Rôtis", subtitle: "Suprême de volaille fermière, bâtonnets de panais rôtis et grenailles", cooking: "Four", ingredients: [{ name: "Filet de poulet fermier", qty: "120 g", aisle: "Boucherie & Poissonnerie" }, { name: "Panais", qty: "2 pièces", aisle: "Primeur" }, { name: "Pommes de terre grenaille", qty: "200 g", aisle: "Primeur" }, { name: "Huile de colza", qty: "1 c.à.s", aisle: "Crèmerie & Épicerie" }], steps: ["Couper panais et grenailles, rôtir 25 min à 180°C.", "Cuire le poulet en papillote 15 min.", "Détailler la volaille en dés."], tip: "Bâtonnets parfaits pour la préhension autonome." },
-        { id: "h3", title: "Mijoté de Veau aux Carottes & Polenta", subtitle: "Tendrons de veau fondants, carottes des sables et polenta douce", cooking: "Casserole", ingredients: [{ name: "Veau à mijoter", qty: "120 g", aisle: "Boucherie & Poissonnerie" }, { name: "Carottes des sables", qty: "3 pièces", aisle: "Primeur" }, { name: "Polenta fine", qty: "60 g", aisle: "Crèmerie & Épicerie" }, { name: "Beurre doux", qty: "15 g", aisle: "Crèmerie & Épicerie" }], steps: ["Mijoter veau et carottes à couvert 40 min.", "Cuire la polenta 5 min.", "Couper la viande finement."], tip: "Servir la polenta en cubes tièdes faciles à attraper." },
-        { id: "h4", title: "Saumon Vapeur & Butternut au Thym", subtitle: "Pavé de saumon doux, dés de courge butternut et petites pâtes", cooking: "Vapeur & Casserole", ingredients: [{ name: "Pavé de saumon", qty: "120 g", aisle: "Boucherie & Poissonnerie" }, { name: "Courge butternut", qty: "250 g", aisle: "Primeur" }, { name: "Petites pâtes", qty: "80 g", aisle: "Crèmerie & Épicerie" }], steps: ["Cuire butternut 15 min vapeur.", "Ajouter saumon 8 min.", "Cuire les pâtes et mélanger."], tip: "Les dés doivent s'écraser entre deux doigts." },
-        { id: "h5", title: "Omelette Moelleuse aux Endives", subtitle: "Omelette fermière, endives douces braisées et pommes de terre vapeur", cooking: "Vapeur & Casserole", ingredients: [{ name: "Œufs fermiers", qty: "2 pièces", aisle: "Crèmerie & Épicerie" }, { name: "Endives du Nord", qty: "2 pièces", aisle: "Primeur" }, { name: "Pommes de terre grenaille", qty: "150 g", aisle: "Primeur" }, { name: "Beurre doux", qty: "10 g", aisle: "Crèmerie & Épicerie" }], steps: ["Émincer endives et braiser au beurre 20 min.", "Cuire pommes de terre vapeur.", "Cuire l'omelette et découper en lanières."], tip: "Une goutte de jus d'orange adoucit l'amertume." },
-        { id: "h6", title: "Hachis Parmentier Doux", subtitle: "Effiloché de bœuf tendre sous son écrasé de patate douce", cooking: "Vapeur & Four", ingredients: [{ name: "Bœuf haché 5%", qty: "120 g", aisle: "Boucherie & Poissonnerie" }, { name: "Patate douce", qty: "200 g", aisle: "Primeur" }, { name: "Carottes des sables", qty: "2 pièces", aisle: "Primeur" }], steps: ["Cuire patate douce et carottes vapeur, écraser.", "Saisir le bœuf.", "Monter en ramequin et gratiner 10 min."], tip: "Texture écrasée à la fourchette, pas lisse." }
-      ],
-      snacks: [
-        { id: "sh1", title: "Compote Pomme-Cannelle & Semoule", subtitle: "Compotée de pommes Belchard à la cannelle enrichie à la semoule fine", cooking: "Casserole", isFruit: true, ingredients: [{ name: "Pommes Belchard", qty: "2 pièces", aisle: "Primeur" }, { name: "Semoule fine", qty: "20 g", aisle: "Crèmerie & Épicerie" }, { name: "Cannelle douce", qty: "1 pincée", aisle: "Crèmerie & Épicerie" }], steps: ["Cuire les pommes en dés à couvert 12 min avec un fond d'eau et la cannelle.", "Ajouter la semoule fine en pluie et laisser gonfler 3 min hors du feu."], tip: "Garder quelques petits morceaux fondants de pomme." },
-        { id: "sh2", title: "Pancakes Banane-Œuf-Farine", subtitle: "Mini-pancakes moelleux à la banane mûre, sans sucre ajouté", cooking: "Poêle douce", isFruit: true, ingredients: [{ name: "Banane bien mûre", qty: "1 pièce", aisle: "Primeur" }, { name: "Œufs fermiers", qty: "1 pièce", aisle: "Crèmerie & Épicerie" }, { name: "Farine de blé", qty: "40 g", aisle: "Crèmerie & Épicerie" }, { name: "Lait d'avoine sans sucre", qty: "50 ml", aisle: "Crèmerie & Épicerie" }], steps: ["Écraser la banane à la fourchette, fouetter avec l'œuf, la farine et le lait.", "Cuire de petits pancakes 2 min par face à feu doux."], tip: "Format idéal à tenir seul dans la main." },
-        { id: "sh3", title: "Crème aux Œufs au Lait d'Avoine", subtitle: "Crème aux œufs maison à la vanille et au lait d'avoine, sans sucre", cooking: "Four (bain-marie)", isFruit: false, ingredients: [{ name: "Œufs fermiers", qty: "2 pièces", aisle: "Crèmerie & Épicerie" }, { name: "Lait d'avoine sans sucre", qty: "200 ml", aisle: "Crèmerie & Épicerie" }, { name: "Extrait de vanille pure", qty: "1/2 c.à.c", aisle: "Crèmerie & Épicerie" }], steps: ["Chauffer le lait d'avoine avec la vanille, verser sur les œufs battus.", "Cuire en ramequins au bain-marie 25 min à 150°C."], tip: "Le lait d'avoine apporte une douceur naturelle sans aucun sucre ajouté." },
-        { id: "sh4", title: "Poire Conférence & Suprêmes de Clémentine", subtitle: "Quartiers de poire vapeur fondante et suprêmes de clémentine fraîche", cooking: "Vapeur / Cru", isFruit: true, ingredients: [{ name: "Poire Conférence", qty: "1 pièce", aisle: "Primeur" }, { name: "Clémentines", qty: "2 pièces", aisle: "Primeur" }], steps: ["Cuire la poire pelée en quartiers 5 min à la vapeur si elle est ferme.", "Peler les clémentines à vif pour retirer les membranes."], tip: "Retirer les pépins et membranes de la clémentine." }
-      ]
-    },
-    printemps: {
-      label: "Printemps",
-      cheeses: ["Chèvre frais doux", "Comté jeune en bâtonnets"],
-      trios: [{ name: "Trio Jardins de Printemps", ids: ["p1", "p2", "p3"] }],
-      dishes: [
-        { id: "p1", title: "Lieu Noir & Petits Pois Frais", subtitle: "Filet de lieu noir vapeur, petits pois tendres et pommes de terre nouvelles", cooking: "Vapeur", ingredients: [{ name: "Filet de lieu noir", qty: "120 g", aisle: "Boucherie & Poissonnerie" }, { name: "Petits pois frais", qty: "200 g", aisle: "Primeur" }, { name: "Pommes de terre nouvelles", qty: "180 g", aisle: "Primeur" }], steps: ["Cuire pommes de terre et petits pois 18 min vapeur.", "Ajouter le lieu noir 7 min."], tip: "Aplatir les petits pois à la fourchette." },
-        { id: "p2", title: "Volaille & Carottes Fanes", subtitle: "Émincé de poulet, carottes fanes glacées et semoule fine", cooking: "Vapeur & Casserole", ingredients: [{ name: "Filet de poulet fermier", qty: "120 g", aisle: "Boucherie & Poissonnerie" }, { name: "Carottes fanes", qty: "1 botte", aisle: "Primeur" }, { name: "Semoule fine", qty: "60 g", aisle: "Crèmerie & Épicerie" }], steps: ["Cuire carottes 15 min vapeur, pocher le poulet 12 min.", "Gonfler la semoule."], tip: "Servir la semoule légèrement humide." },
-        { id: "p3", title: "Flan d'Épinards Frais & Riz", subtitle: "Mini-flans aux pousses d'épinards et riz basmati fondant", cooking: "Four & Casserole", ingredients: [{ name: "Œufs fermiers", qty: "2 pièces", aisle: "Crèmerie & Épicerie" }, { name: "Épinards frais", qty: "150 g", aisle: "Primeur" }, { name: "Riz basmati", qty: "80 g", aisle: "Crèmerie & Épicerie" }], steps: ["Tomber les épinards 3 min.", "Cuire avec œufs en moules à muffins 18 min à 180°C."], tip: "Les mini-flans se tiennent bien en main." }
-      ],
-      snacks: [
-        { id: "sp1", title: "Fraises Gariguettes & Semoule Douce", subtitle: "Dés de fraises gariguettes fraîches sur semoule au lait d'amande", cooking: "Casserole", isFruit: true, ingredients: [{ name: "Fraises gariguettes", qty: "100 g", aisle: "Primeur" }, { name: "Semoule fine", qty: "20 g", aisle: "Crèmerie & Épicerie" }, { name: "Lait d'amande sans sucre", qty: "120 ml", aisle: "Crèmerie & Épicerie" }], steps: ["Cuire la semoule 5 min dans le lait d'amande.", "Ajouter les fraises coupées en petits quartiers."], tip: "Couper les fraises en 4 dans la longueur." },
-        { id: "sp2", title: "Pancakes Banane-Avoine", subtitle: "Mini-pancakes moelleux banane et flocons d'avoine mixés", cooking: "Poêle douce", isFruit: true, ingredients: [{ name: "Banane bien mûre", qty: "1 pièce", aisle: "Primeur" }, { name: "Œufs fermiers", qty: "1 pièce", aisle: "Crèmerie & Épicerie" }, { name: "Flocons d'avoine", qty: "35 g", aisle: "Crèmerie & Épicerie" }], steps: ["Mixer banane, œuf et avoine.", "Cuire 2 min par face à feu doux."], tip: "Texture très souple et sans gluten ajouté." },
-        { id: "sp3", title: "Crème aux Œufs Lait d'Amande", subtitle: "Crème aux œufs maison à la fleur d'oranger et lait d'amande", cooking: "Four (bain-marie)", isFruit: false, ingredients: [{ name: "Œufs fermiers", qty: "2 pièces", aisle: "Crèmerie & Épicerie" }, { name: "Lait d'amande sans sucre", qty: "200 ml", aisle: "Crèmerie & Épicerie" }], steps: ["Fouetter œufs et lait d'amande tiède.", "Cuire 25 min au bain-marie à 150°C."], tip: "Sans sucre ajouté, très digeste." }
-      ]
-    },
-    ete: {
-      label: "Été",
-      cheeses: ["Mozzarella di bufala en petits dés", "Fromage blanc fermier"],
-      trios: [{ name: "Trio Soleil d'Été", ids: ["e1", "e2", "e3"] }],
-      dishes: [
-        { id: "e1", title: "Courgettes & Dinde au Basilic", subtitle: "Dés de dinde vapeur, courgettes au basilic et coquillettes", cooking: "Vapeur & Casserole", ingredients: [{ name: "Escalope de dinde", qty: "120 g", aisle: "Boucherie & Poissonnerie" }, { name: "Courgettes", qty: "2 pièces", aisle: "Primeur" }, { name: "Coquillettes", qty: "80 g", aisle: "Crèmerie & Épicerie" }], steps: ["Cuire courgettes et dinde 12 min vapeur.", "Cuire les coquillettes."], tip: "Peler une bande sur deux de la courgette." },
-        { id: "e2", title: "Merlu Vapeur & Ratatouille Douce", subtitle: "Dos de merlu, ratatouille sans peau et polenta crémeuse", cooking: "Vapeur & Casserole", ingredients: [{ name: "Dos de merlu", qty: "120 g", aisle: "Boucherie & Poissonnerie" }, { name: "Courgettes", qty: "1 pièce", aisle: "Primeur" }, { name: "Tomates mûres", qty: "2 pièces", aisle: "Primeur" }, { name: "Polenta fine", qty: "60 g", aisle: "Crèmerie & Épicerie" }], steps: ["Monder les tomates et mijoter avec courgettes 20 min.", "Cuire le merlu 8 min vapeur."], tip: "Retirer la peau des tomates." },
-        { id: "e3", title: "Haricots Verts & Œuf Fermier", subtitle: "Haricots verts extra-fins, œuf dur écrasé et pommes de terre vapeur", cooking: "Vapeur & Casserole", ingredients: [{ name: "Œufs fermiers", qty: "2 pièces", aisle: "Crèmerie & Épicerie" }, { name: "Haricots verts frais", qty: "180 g", aisle: "Primeur" }, { name: "Pommes de terre nouvelles", qty: "150 g", aisle: "Primeur" }], steps: ["Cuire haricots et pommes de terre 18 min vapeur.", "Cuire les œufs 9 min."], tip: "Couper les haricots en tronçons de 2 cm." }
-      ],
-      snacks: [
-        { id: "se1", title: "Pêche Mûre & Framboises Fraîches", subtitle: "Quartiers de pêche juteuse et framboises du jardin", cooking: "Sans cuisson", isFruit: true, ingredients: [{ name: "Pêche bien mûre", qty: "1 pièce", aisle: "Primeur" }, { name: "Framboises", qty: "60 g", aisle: "Primeur" }], steps: ["Peler la pêche et couper en quartiers fondants.", "Servir avec les framboises fraîches."], tip: "Aplatir légèrement les framboises si besoin." },
-        { id: "se2", title: "Compotée Abricot-Semoule", subtitle: "Compotée d'abricots rôtis à la vanille et semoule fine", cooking: "Casserole", isFruit: true, ingredients: [{ name: "Abricots mûrs", qty: "3 pièces", aisle: "Primeur" }, { name: "Semoule fine", qty: "20 g", aisle: "Crèmerie & Épicerie" }], steps: ["Compoter les abricots dénoyautés 10 min.", "Incorporer la semoule fine hors du feu."], tip: "Choisir des abricots très mûrs pour adoucir l'acidité." },
-        { id: "se3", title: "Crème aux Œufs Lait de Coco Léger", subtitle: "Crème aux œufs maison douce au lait d'avoine-coco", cooking: "Four (bain-marie)", isFruit: false, ingredients: [{ name: "Œufs fermiers", qty: "2 pièces", aisle: "Crèmerie & Épicerie" }, { name: "Lait d'avoine sans sucre", qty: "200 ml", aisle: "Crèmerie & Épicerie" }], steps: ["Battre les œufs avec le lait végétal.", "Cuire 25 min à 150°C au bain-marie."], tip: "Servir bien frais." }
-      ]
-    },
-    automne: {
-      label: "Automne",
-      cheeses: ["Comté doux en lamelles", "Fromage frais fermier"],
-      trios: [{ name: "Trio Récoltes d'Automne", ids: ["a1", "a2", "a3"] }],
-      dishes: [
-        { id: "a1", title: "Potimarron Rôti & Poulet", subtitle: "Quartiers de potimarron rôti, poulet fermier et riz tendre", cooking: "Four & Casserole", ingredients: [{ name: "Filet de poulet fermier", qty: "120 g", aisle: "Boucherie & Poissonnerie" }, { name: "Potimarron", qty: "300 g", aisle: "Primeur" }, { name: "Riz rond", qty: "80 g", aisle: "Crèmerie & Épicerie" }], steps: ["Rôtir le potimarron 25 min à 180°C.", "Cuire poulet vapeur et riz."], tip: "Retirer la peau si elle reste ferme." },
-        { id: "a2", title: "Cabillaud & Brocoli Vapeur", subtitle: "Dos de cabillaud, fleurettes de brocoli et grenailles", cooking: "Vapeur", ingredients: [{ name: "Dos de cabillaud", qty: "120 g", aisle: "Boucherie & Poissonnerie" }, { name: "Brocoli", qty: "1/2 tête", aisle: "Primeur" }, { name: "Pommes de terre grenaille", qty: "180 g", aisle: "Primeur" }], steps: ["Cuire grenailles 20 min, brocoli 10 min, cabillaud 7 min."], tip: "Fleurettes faciles à attraper." },
-        { id: "a3", title: "Bœuf aux Champignons & Pâtes", subtitle: "Émincé de bœuf, champignons mijotés et petites pâtes", cooking: "Casserole", ingredients: [{ name: "Bœuf haché 5%", qty: "120 g", aisle: "Boucherie & Poissonnerie" }, { name: "Champignons de Paris", qty: "150 g", aisle: "Primeur" }, { name: "Petites pâtes", qty: "80 g", aisle: "Crèmerie & Épicerie" }], steps: ["Mijoter champignons émincés et bœuf.", "Mélanger aux pâtes."], tip: "Bien cuire les champignons." }
-      ],
-      snacks: [
-        { id: "sa1", title: "Compote Poire-Cannelle & Semoule", subtitle: "Compotée de poires d'automne à la cannelle et semoule fine", cooking: "Casserole", isFruit: true, ingredients: [{ name: "Poires", qty: "2 pièces", aisle: "Primeur" }, { name: "Semoule fine", qty: "20 g", aisle: "Crèmerie & Épicerie" }, { name: "Cannelle douce", qty: "1 pincée", aisle: "Crèmerie & Épicerie" }], steps: ["Cuire les poires en dés 10 min avec la cannelle.", "Ajouter la semoule fine et laisser gonfler."], tip: "Texture fondante et nourrissante." },
-        { id: "sa2", title: "Pancakes Banane-Œuf-Lait", subtitle: "Mini-pancakes moelleux à la banane mûre sans sucre", cooking: "Poêle douce", isFruit: true, ingredients: [{ name: "Banane bien mûre", qty: "1 pièce", aisle: "Primeur" }, { name: "Œufs fermiers", qty: "1 pièce", aisle: "Crèmerie & Épicerie" }, { name: "Farine de blé", qty: "40 g", aisle: "Crèmerie & Épicerie" }, { name: "Lait d'avoine sans sucre", qty: "50 ml", aisle: "Crèmerie & Épicerie" }], steps: ["Mélanger banane écrasée, œuf, farine et lait.", "Cuire 2 min par face."], tip: "Idéal pour l'autonomie." },
-        { id: "sa3", title: "Crème aux Œufs Lait d'Avoine", subtitle: "Crème aux œufs maison sans sucre à la vanille", cooking: "Four (bain-marie)", isFruit: false, ingredients: [{ name: "Œufs fermiers", qty: "2 pièces", aisle: "Crèmerie & Épicerie" }, { name: "Lait d'avoine sans sucre", qty: "200 ml", aisle: "Crèmerie & Épicerie" }], steps: ["Mélanger œufs et lait tiède vanillé.", "Cuire 25 min au bain-marie à 150°C."], tip: "Très doux sans aucun sucre ajouté." }
-      ]
-    }
-  };
-
-  let currentSeason = detectSeason();
-  let selectedIds = [];
-  let selectedSnackIds = [];
-  let aiGeneratedDishes = JSON.parse(localStorage.getItem("enoch_ai_dishes") || "[]");
-  let aiGeneratedSnacks = JSON.parse(localStorage.getItem("enoch_ai_snacks") || "[]");
-
-  function getTargetSnackCount() {
-    return Math.max(1, selectedIds.length);
-  }
-
-  // Sauvegarde la sélection figée pour la semaine en cours
-  function saveWeeklySelection() {
-    localStorage.setItem("enoch_weekly_selection", JSON.stringify({
-      weekKey: getISOWeekKey(),
-      dishIds: selectedIds,
-      snackIds: selectedSnackIds
-    }));
-  }
-
-  function init() {
-    document.getElementById("enochAgeBadge").textContent = `${getEnochAgeMonths()} mois • Morceaux`;
-    const seasonSelect = document.getElementById("seasonSelect");
-    seasonSelect.value = currentSeason;
-    seasonSelect.addEventListener("change", (e) => {
-      currentSeason = e.target.value;
-      loadSeason(false);
-    });
-
-    const today = new Date();
-    document.getElementById("weekInput").value = `Semaine du ${today.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}`;
-    document.getElementById("weekInput").addEventListener("input", renderMenuCard);
-
-    loadSeason(true);
-
-    // Vérification de la rotation hebdomadaire automatique
-    const currentWeekKey = getISOWeekKey();
-    const lastAutoWeek = localStorage.getItem("enoch_last_auto_week");
-    if (lastAutoWeek !== currentWeekKey) {
-      generateAIMenu(true);
-    } else {
-      document.getElementById("aiStatus").textContent = `Menu de la semaine (${currentWeekKey}) figé jusqu'à lundi prochain.`;
-    }
-  }
-
-  function loadSeason(restoreSaved) {
-    const data = SEASONAL_DATA[currentSeason];
-    const currentWeekKey = getISOWeekKey();
-    const saved = JSON.parse(localStorage.getItem("enoch_weekly_selection") || "null");
-
-    if (restoreSaved && saved && saved.weekKey === currentWeekKey && Array.isArray(saved.dishIds) && saved.dishIds.length) {
-      selectedIds = saved.dishIds;
-      selectedSnackIds = Array.isArray(saved.snackIds) ? saved.snackIds : data.snacks.slice(0, getTargetSnackCount()).map(s => s.id);
-    } else {
-      selectedIds = data.trios[0] ? [...data.trios[0].ids] : data.dishes.slice(0, 3).map(d => d.id);
-      selectedSnackIds = data.snacks.slice(0, getTargetSnackCount()).map(s => s.id);
-    }
-
-    const cheeseSel = document.getElementById("cheeseSelect");
-    cheeseSel.innerHTML = data.cheeses.map(c => `<option value="${c}">${c}</option>`).join("");
-
-    renderTrios();
-    renderAll();
-  }
-
-  function renderTrios() {
-    const data = SEASONAL_DATA[currentSeason];
-    document.getElementById("trioButtons").innerHTML = data.trios.map((t, idx) =>
-      `<button onclick="applyTrio(${idx})">✨ ${t.name}</button>`
-    ).join("");
-  }
-
-  function applyTrio(idx) {
-    selectedIds = [...SEASONAL_DATA[currentSeason].trios[idx].ids];
-    syncSnacksToDishes();
-    saveWeeklySelection();
-    renderAll();
-  }
-
-  function syncSnacksToDishes() {
-    const target = getTargetSnackCount();
-    if (selectedSnackIds.length > target) {
-      selectedSnackIds = selectedSnackIds.slice(0, target);
-    }
-  }
-
-  function toggleDish(id) {
-    if (selectedIds.includes(id)) {
-      selectedIds = selectedIds.filter(x => x !== id);
-    } else {
-      if (selectedIds.length >= 3) selectedIds.shift();
-      selectedIds.push(id);
-    }
-    syncSnacksToDishes();
-    saveWeeklySelection();
-    renderAll();
-  }
-
-  function toggleSnack(id) {
-    const maxSnacks = getTargetSnackCount();
-    if (selectedSnackIds.includes(id)) {
-      selectedSnackIds = selectedSnackIds.filter(x => x !== id);
-    } else {
-      if (selectedSnackIds.length >= maxSnacks) selectedSnackIds.shift();
-      selectedSnackIds.push(id);
-    }
-    saveWeeklySelection();
-    renderAll();
-  }
-
-  function renderAll() {
-    renderDishList();
-    renderAIDishList();
-    renderSnackList();
-    renderAISnackList();
-    renderMenuCard();
-    renderShoppingList();
-    renderRecipes();
-  }
-
-  function renderDishList() {
-    const data = SEASONAL_DATA[currentSeason];
-    document.getElementById("selectedCount").textContent = `${selectedIds.length} / 3 plats`;
-    document.getElementById("dishList").innerHTML = data.dishes.map(d => {
-      const checked = selectedIds.includes(d.id);
-      return `
-        <div class="dish-item ${checked ? 'selected' : ''}" onclick="toggleDish('${d.id}')">
-          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleDish('${d.id}')" />
-          <div>
-            <div class="dish-title">${d.title}</div>
-            <div class="dish-sub">${d.subtitle}</div>
-            <div class="dish-meta"><span class="tag">🔥 ${d.cooking}</span></div>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderAIDishList() {
-    const section = document.getElementById("aiSection");
-    if (!aiGeneratedDishes.length) { section.style.display = "none"; return; }
-    section.style.display = "block";
-    document.getElementById("aiDishList").innerHTML = aiGeneratedDishes.map(d => {
-      const checked = selectedIds.includes(d.id);
-      return `
-        <div class="dish-item ${checked ? 'selected' : ''}" onclick="toggleDish('${d.id}')">
-          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleDish('${d.id}')" />
-          <div>
-            <div class="dish-title">${d.title} <span class="tag ia">✨ IA</span></div>
-            <div class="dish-sub">${d.subtitle}</div>
-            <div class="dish-meta"><span class="tag">🔥 ${d.cooking}</span></div>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderSnackList() {
-    const data = SEASONAL_DATA[currentSeason];
-    const maxSnacks = getTargetSnackCount();
-    document.getElementById("selectedSnackCount").textContent = `${selectedSnackIds.length} / ${maxSnacks} goûters`;
-
-    const selSnacks = getSelectedSnacks();
-    const fruitCount = selSnacks.filter(s => s.isFruit).length;
-    const minFruits = Math.ceil((selSnacks.length * 2) / 3);
-    const badge = document.getElementById("fruitRuleBadge");
-    if (selSnacks.length > 0 && fruitCount >= minFruits) {
-      badge.className = "fruit-badge ok";
-      badge.textContent = `🍎 ${fruitCount}/${selSnacks.length} fruits`;
-    } else {
-      badge.className = "fruit-badge warn";
-      badge.textContent = `🍎 ${fruitCount}/${selSnacks.length} fruits (visez 2/3)`;
-    }
-
-    document.getElementById("snackList").innerHTML = data.snacks.map(s => {
-      const checked = selectedSnackIds.includes(s.id);
-      return `
-        <div class="dish-item ${checked ? 'snack-selected' : ''}" onclick="toggleSnack('${s.id}')">
-          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleSnack('${s.id}')" />
-          <div>
-            <div class="dish-title">${s.title}</div>
-            <div class="dish-sub">${s.subtitle}</div>
-            <div class="dish-meta">
-              <span class="tag">🔥 ${s.cooking}</span>
-              ${s.isFruit ? '<span class="tag fruit">🍎 Fruits</span>' : '<span class="tag">🥛 Laitage / Œuf</span>'}
-            </div>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function renderAISnackList() {
-    const section = document.getElementById("aiSnackSection");
-    if (!aiGeneratedSnacks.length) { section.style.display = "none"; return; }
-    section.style.display = "block";
-    document.getElementById("aiSnackList").innerHTML = aiGeneratedSnacks.map(s => {
-      const checked = selectedSnackIds.includes(s.id);
-      return `
-        <div class="dish-item ${checked ? 'snack-selected' : ''}" onclick="toggleSnack('${s.id}')">
-          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleSnack('${s.id}')" />
-          <div>
-            <div class="dish-title">${s.title} <span class="tag ia">✨ IA</span></div>
-            <div class="dish-sub">${s.subtitle}</div>
-            <div class="dish-meta">
-              <span class="tag">🔥 ${s.cooking}</span>
-              ${s.isFruit ? '<span class="tag fruit">🍎 Fruits</span>' : '<span class="tag">🥛 Laitage / Œuf</span>'}
-            </div>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  function clearAIHistory() {
-    if (!confirm("Effacer toutes les créations IA (plats et goûters) ?")) return;
-    aiGeneratedDishes = [];
-    aiGeneratedSnacks = [];
-    localStorage.removeItem("enoch_ai_dishes");
-    localStorage.removeItem("enoch_ai_snacks");
-    selectedIds = selectedIds.filter(id => !id.startsWith("ia-"));
-    selectedSnackIds = selectedSnackIds.filter(id => !id.startsWith("ia-s-"));
-    saveWeeklySelection();
-    renderAll();
-  }
-
-  function getSelectedDishes() {
-    const all = [...SEASONAL_DATA[currentSeason].dishes, ...aiGeneratedDishes];
-    return selectedIds.map(id => all.find(d => d.id === id)).filter(Boolean);
-  }
-
-  function getSelectedSnacks() {
-    const all = [...SEASONAL_DATA[currentSeason].snacks, ...aiGeneratedSnacks];
-    return selectedSnackIds.map(id => all.find(s => s.id === id)).filter(Boolean);
-  }
-
-  function renderMenuCard() {
-    document.getElementById("cardWeekLabel").textContent = document.getElementById("weekInput").value || "Menu de la semaine";
-    const dishes = getSelectedDishes();
-    document.getElementById("cardDishes").innerHTML = dishes.length
-      ? dishes.map(d => `<div class="menu-entry">${d.subtitle}</div>`).join("")
-      : `<div class="menu-entry" style="color:var(--muted)">Sélectionnez jusqu'à 3 plats</div>`;
-
-    document.getElementById("cardCheese").textContent = document.getElementById("cheeseSelect").value;
-
-    const snacks = getSelectedSnacks();
-    document.getElementById("cardSnacks").innerHTML = snacks.length
-      ? snacks.map(s => `<div class="menu-entry">${s.subtitle}</div>`).join("")
-      : `<div class="menu-entry" style="color:var(--muted)">Sélectionnez vos goûters</div>`;
-  }
-
-  function renderShoppingList() {
-    const allItems = [...getSelectedDishes(), ...getSelectedSnacks()];
-    const map = new Map();
-
-    allItems.forEach(item => {
-      (item.ingredients || []).forEach(ing => {
-        const key = ing.name.trim().toLowerCase();
-        if (!map.has(key)) {
-          map.set(key, { name: ing.name, aisle: ing.aisle || "Primeur", qtys: [ing.qty], count: 1 });
-        } else {
-          const entry = map.get(key);
-          entry.qtys.push(ing.qty);
-          entry.count++;
-        }
-      });
-    });
-
-    const aisles = ["Primeur", "Boucherie & Poissonnerie", "Crèmerie & Épicerie"];
-    let html = "";
-    aisles.forEach(aisle => {
-      const items = [...map.values()].filter(i => i.aisle === aisle);
-      if (!items.length) return;
-      html += `<div class="aisle-title">${aisle}</div>`;
-      items.forEach(item => {
-        html += `
-          <div class="shop-item">
-            <label>
-              <input type="checkbox" />
-              <span>${item.name}${item.count > 1 ? `<span class="count-pill">×${item.count} recettes</span>` : ''}</span>
-            </label>
-            <span style="font-size:0.82rem; color:var(--muted);">${item.qtys.join(" + ")}</span>
-          </div>
-        `;
-      });
-    });
-
-    document.getElementById("shoppingListContainer").innerHTML = html || "<p class='subtext'>Aucun plat sélectionné.</p>";
-  }
-
-  function renderRecipes() {
-    const dishes = getSelectedDishes();
-    const snacks = getSelectedSnacks();
-
-    let html = "";
-    if (dishes.length) {
-      html += `<div class="aisle-title" style="margin-top:0;">Plats du Midi</div>`;
-      html += dishes.map(d => `
-        <div class="recipe-card">
-          <h3>${d.title}</h3>
-          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">Cuisson : ${d.cooking}</div>
-          <ol>${d.steps.map(s => `<li>${s}</li>`).join("")}</ol>
-          <div class="recipe-tip"><strong>Astuce morceaux :</strong> ${d.tip}</div>
-        </div>
-      `).join("");
-    }
-    if (snacks.length) {
-      html += `<div class="aisle-title">Goûters (Sans sucre ajouté)</div>`;
-      html += snacks.map(s => `
-        <div class="recipe-card snack-card">
-          <h3>${s.title}</h3>
-          <div style="font-size:0.8rem; color:var(--muted); margin-bottom:6px;">Préparation : ${s.cooking}</div>
-          <ol>${s.steps.map(st => `<li>${st}</li>`).join("")}</ol>
-          <div class="recipe-tip"><strong>Astuce goûter :</strong> ${s.tip}</div>
-        </div>
-      `).join("");
-    }
-
-    document.getElementById("recipesContainer").innerHTML = html || "<p class='subtext'>Sélectionnez des plats et goûters pour voir les recettes.</p>";
-  }
-
-  function switchTab(tab) {
-    document.getElementById("tabShop").style.display = tab === "shop" ? "block" : "none";
-    document.getElementById("tabRecipes").style.display = tab === "recipes" ? "block" : "none";
-    document.getElementById("tabShopBtn").classList.toggle("active", tab === "shop");
-    document.getElementById("tabRecipesBtn").classList.toggle("active", tab === "recipes");
-  }
-
-  function copyShoppingList() {
-    const items = [...document.querySelectorAll("#shoppingListContainer .shop-item")].map(el => {
-      const spans = el.querySelectorAll("span");
-      return `- ${spans[0].innerText} (${spans[spans.length - 1].innerText})`;
-    });
-    navigator.clipboard.writeText("Courses Otera Seclin — Le Restaurant d'Enoch\n" + items.join("\n"))
-      .then(() => alert("Liste copiée dans le presse-papiers !"));
-  }
-
-  async function generateAIMenu(isAuto = false) {
-    const status = document.getElementById("aiStatus");
-    const btn = document.getElementById("aiGenerateBtn");
-    const craving = isAuto ? "" : document.getElementById("aiCraving").value.trim();
-    const month = new Date().toLocaleDateString("fr-FR", { month: "long" });
-    const currentWeekKey = getISOWeekKey();
-
-    btn.disabled = true;
-    btn.textContent = isAuto ? "Mise à jour de la semaine..." : "Création en cours...";
-    status.className = "ai-status";
-    status.textContent = isAuto
-      ? `Nouvelle semaine détectée (${currentWeekKey}) : génération automatique du menu...`
-      : "Le chef IA prépare 3 plats et 3 goûters de saison...";
-
-    try {
-      const res = await fetch(WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          season: SEASONAL_DATA[currentSeason].label,
-          month: month,
-          ageMonths: getEnochAgeMonths(),
-          craving: craving
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok || !Array.isArray(data.dishes)) {
-        throw new Error(data.error || "Erreur serveur IA.");
-      }
-
-      const timestamp = Date.now();
-      const newDishes = data.dishes.map((d, i) => ({ ...d, id: `ia-${timestamp}-${i}`, isAI: true }));
-      aiGeneratedDishes.unshift(...newDishes);
-      localStorage.setItem("enoch_ai_dishes", JSON.stringify(aiGeneratedDishes));
-      selectedIds = newDishes.map(d => d.id);
-
-      if (Array.isArray(data.snacks) && data.snacks.length) {
-        const newSnacks = data.snacks.map((s, i) => ({ ...s, id: `ia-s-${timestamp}-${i}`, isAI: true }));
-        aiGeneratedSnacks.unshift(...newSnacks);
-        localStorage.setItem("enoch_ai_snacks", JSON.stringify(aiGeneratedSnacks));
-        selectedSnackIds = newSnacks.slice(0, getTargetSnackCount()).map(s => s.id);
-      }
-
-      // Mémorise la semaine et fige la sélection
-      localStorage.setItem("enoch_last_auto_week", currentWeekKey);
-      saveWeeklySelection();
-
-      status.textContent = isAuto
-        ? `Menu automatique de la semaine (${currentWeekKey}) généré et figé !`
-        : `3 plats et 3 goûters générés et figés pour la semaine (${currentWeekKey}) !`;
-      renderAll();
-    } catch (err) {
-      status.className = "ai-status error";
-      status.textContent = `Erreur : ${err.message}`;
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Générer 3 plats & 3 goûters";
-    }
-  }
-
-  init();
-</script>
-</body>
-</html>
+        <circle cx="90" cy="42" r="6" fill="#fffdf8" stroke="#e4ded
